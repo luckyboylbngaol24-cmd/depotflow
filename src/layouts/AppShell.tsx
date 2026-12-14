@@ -175,8 +175,8 @@ export const AppShell: React.FC<{
 
       {/* Main Content Area */}
       <div className="flex min-h-dvh flex-1 flex-col">
-        <header className="ios-glass safe-top sticky top-0 z-30 border-b border-black/[0.06] dark:border-white/[0.08]">
-          <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 pb-2.5 pt-1 md:max-w-4xl">
+        <header className="safe-top sticky top-0 z-30 border-b border-black/[0.06] bg-white dark:border-white/[0.08] dark:bg-[#1C1C1E]">
+          <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 pb-3 pt-1.5 md:max-w-4xl">
             <div className="flex min-w-0 items-center gap-2.5">
               {showBack ? (
                 <button

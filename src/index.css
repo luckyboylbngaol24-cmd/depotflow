@@ -80,17 +80,17 @@
 }
 
 .ios-glass {
-  background-color: rgba(255, 255, 255, 0.82);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: saturate(140%) blur(12px);
+  -webkit-backdrop-filter: saturate(140%) blur(12px);
 }
 
 .dark .ios-glass {
-  background-color: rgba(22, 22, 24, 0.82);
+  background-color: rgba(28, 28, 30, 0.94);
 }
 
 .safe-top {
-  padding-top: max(10px, env(safe-area-inset-top));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
 }
 
 .safe-bottom {
