@@ -30,8 +30,8 @@ CREATE TABLE IF NOT EXISTS public.app_settings (
   currency TEXT NOT NULL DEFAULT 'IDR',
   min_filled_stock INTEGER NOT NULL DEFAULT 10 CHECK (min_filled_stock >= 0),
   min_empty_stock INTEGER NOT NULL DEFAULT 5 CHECK (min_empty_stock >= 0),
-  auto_deduct_filled BOOLEAN NOT NULL DEFAULT TRUE,
-  auto_add_empty_on_return BOOLEAN NOT NULL DEFAULT TRUE,
+  auto_deduct_filled BOOLEAN NOT NULL DEFAULT FALSE,
+  auto_add_empty_on_return BOOLEAN NOT NULL DEFAULT FALSE,
   last_backup_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

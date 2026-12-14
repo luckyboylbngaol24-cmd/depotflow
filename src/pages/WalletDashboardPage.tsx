@@ -116,12 +116,15 @@ export const WalletDashboardPage: React.FC = () => {
                 {formatIDR(totalIn)}
               </p>
             </div>
-            <div>
+            <Link to="/expenses" className="block transition-opacity hover:opacity-80">
               <p className="text-slate-500 dark:text-[#98989D]">Total Pengeluaran (Non-Transfer)</p>
               <p className="tabular-nums mt-0.5 text-sm font-bold text-rose-600 dark:text-rose-400">
                 {formatIDR(totalOut)}
               </p>
-            </div>
+              <p className="mt-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                Lihat daftar pengeluaran &rarr;
+              </p>
+            </Link>
           </div>
         </Card>
 
@@ -136,7 +139,7 @@ export const WalletDashboardPage: React.FC = () => {
           <Link to="/expenses/new">
             <Button variant="outline" fullWidth size="sm">
               <ArrowUpRight className="h-4 w-4 text-rose-600 dark:text-rose-400" />
-              Pengeluaran
+              Catat Biaya
             </Button>
           </Link>
           <Link to="/wallets/transfer">
@@ -152,6 +155,16 @@ export const WalletDashboardPage: React.FC = () => {
             </Button>
           </Link>
         </div>
+
+        <Link
+          to="/expenses"
+          className="ios-card flex items-center justify-between rounded-2xl px-4 py-3 text-xs transition-colors hover:border-indigo-500/30 dark:hover:border-indigo-400/30"
+        >
+          <span className="font-semibold text-slate-700 dark:text-[#E5E5EA]">
+            Daftar Pengeluaran (Bensin, Maintenance Filter, Galon Baru)
+          </span>
+          <span className="shrink-0 font-bold text-indigo-600 dark:text-indigo-400">Buka &rarr;</span>
+        </Link>
 
         {/* Wallets List */}
         <div className="space-y-2.5">

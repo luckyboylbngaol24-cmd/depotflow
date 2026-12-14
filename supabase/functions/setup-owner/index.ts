@@ -46,6 +46,7 @@ Deno.serve(async (req) => {
       initialEwallet = 0,
       initialFilled = 0,
       initialEmpty = 0,
+      trackStock = false,
     } = body;
 
     if (!email || !password || String(password).length < 8 || !ownerName || !businessName) {
@@ -84,6 +85,8 @@ Deno.serve(async (req) => {
       reminder_time: '09:00',
       default_reminder_frequency: 'daily',
       currency: 'IDR',
+      auto_deduct_filled: Boolean(trackStock),
+      auto_add_empty_on_return: Boolean(trackStock),
     });
 
     await admin.from('notification_preferences').insert({
@@ -117,7 +120,8 @@ Deno.serve(async (req) => {
       { name: 'Bensin', kind: 'operational' },
       { name: 'Listrik', kind: 'operational' },
       { name: 'Air Baku', kind: 'operational' },
-      { name: 'Filter', kind: 'operational' },
+      { name: 'Maintenance Filter', kind: 'operational' },
+      { name: 'Pembelian Galon Baru', kind: 'operational' },
       { name: 'Tutup Galon', kind: 'operational' },
       { name: 'Perawatan Mesin', kind: 'operational' },
       { name: 'Gaji', kind: 'operational' },

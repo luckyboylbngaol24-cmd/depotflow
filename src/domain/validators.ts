@@ -28,7 +28,7 @@ export const createSaleSchema = z
     due_date: z.string().nullable(),
     reminder_enabled: z.boolean().default(true),
     notes: z.string().optional().default(''),
-    deduct_filled_stock: z.boolean().default(true),
+    deduct_filled_stock: z.boolean().default(false),
     empty_returned_count: z.number().int().min(0).default(0),
     allow_negative_stock: z.boolean().optional().default(false),
   })

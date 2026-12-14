@@ -24,8 +24,9 @@ export const InitialSetupPage: React.FC = () => {
   const [initialCash, setInitialCash] = useState(0);
   const [initialBank, setInitialBank] = useState(0);
   const [initialEwallet, setInitialEwallet] = useState(0);
-  const [initialFilled, setInitialFilled] = useState(30);
-  const [initialEmpty, setInitialEmpty] = useState(15);
+  const [trackStock, setTrackStock] = useState(false);
+  const [initialFilled, setInitialFilled] = useState(0);
+  const [initialEmpty, setInitialEmpty] = useState(0);
   const [loadDemo, setLoadDemo] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -46,8 +47,9 @@ export const InitialSetupPage: React.FC = () => {
         initialCash,
         initialBank,
         initialEwallet,
-        initialFilled,
-        initialEmpty,
+        trackStock,
+        initialFilled: trackStock ? initialFilled : 0,
+        initialEmpty: trackStock ? initialEmpty : 0,
       });
 
       if (loadDemo) {
@@ -165,29 +167,40 @@ export const InitialSetupPage: React.FC = () => {
 
             <div className="space-y-3 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
               <h2 className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
-                3. Saldo Awal Wallet & Stok Awal Galon
+                3. Saldo Awal Wallet
               </h2>
               <div className="grid gap-3 sm:grid-cols-3">
                 <CurrencyInput label="Kas Tunai" value={initialCash} onChange={setInitialCash} />
                 <CurrencyInput label="Rekening Bank" value={initialBank} onChange={setInitialBank} />
                 <CurrencyInput label="E-Wallet / QRIS" value={initialEwallet} onChange={setInitialEwallet} />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <Input
-                  label="Stok Galon Isi Awal"
-                  type="number"
-                  min={0}
-                  value={initialFilled}
-                  onChange={(e) => setInitialFilled(Math.max(0, Number(e.target.value) || 0))}
+              <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-xs font-medium text-slate-700 dark:text-[#E5E5EA]">
+                <input
+                  type="checkbox"
+                  checked={trackStock}
+                  onChange={(e) => setTrackStock(e.target.checked)}
+                  className="h-4 w-4 accent-indigo-600"
                 />
-                <Input
-                  label="Stok Galon Kosong Awal"
-                  type="number"
-                  min={0}
-                  value={initialEmpty}
-                  onChange={(e) => setInitialEmpty(Math.max(0, Number(e.target.value) || 0))}
-                />
-              </div>
+                Aktifkan pelacakan stok galon (opsional — lewati jika isi ulang langsung sesuai pesanan)
+              </label>
+              {trackStock && (
+                <div className="grid grid-cols-2 gap-3">
+                  <Input
+                    label="Stok Galon Isi Awal"
+                    type="number"
+                    min={0}
+                    value={initialFilled}
+                    onChange={(e) => setInitialFilled(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                  <Input
+                    label="Stok Galon Kosong Awal"
+                    type="number"
+                    min={0}
+                    value={initialEmpty}
+                    onChange={(e) => setInitialEmpty(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                </div>
+              )}
             </div>
 
             <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-indigo-500/10 p-3.5 dark:bg-indigo-400/12">

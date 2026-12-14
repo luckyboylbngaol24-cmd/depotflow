@@ -304,21 +304,11 @@ export const SettingsPage: React.FC = () => {
             </div>
 
             <div className="space-y-2.5 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
-              <div className="grid grid-cols-2 gap-3">
-                <Input
-                  label="Batas Min. Galon Isi"
-                  type="number"
-                  min={0}
-                  value={minFilled}
-                  onChange={(e) => setMinFilled(Math.max(0, Number(e.target.value) || 0))}
-                />
-                <Input
-                  label="Batas Min. Galon Kosong"
-                  type="number"
-                  min={0}
-                  value={minEmpty}
-                  onChange={(e) => setMinEmpty(Math.max(0, Number(e.target.value) || 0))}
-                />
+              <div>
+                <p className="text-xs font-bold text-slate-900 dark:text-[#F5F5F7]">Pelacakan Stok Galon (Opsional)</p>
+                <p className="text-[11.5px] text-slate-500 dark:text-[#98989D]">
+                  Biarkan nonaktif jika depot mengisi ulang langsung sesuai pesanan pelanggan (tanpa stok galon).
+                </p>
               </div>
               <label className="flex items-center gap-2.5 text-xs font-medium">
                 <input
@@ -338,6 +328,24 @@ export const SettingsPage: React.FC = () => {
                 />
                 Otomatis tambah stok galon kosong saat pengembalian
               </label>
+              {(autoDeductFilled || autoAddEmpty) && (
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <Input
+                    label="Batas Min. Galon Isi"
+                    type="number"
+                    min={0}
+                    value={minFilled}
+                    onChange={(e) => setMinFilled(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                  <Input
+                    label="Batas Min. Galon Kosong"
+                    type="number"
+                    min={0}
+                    value={minEmpty}
+                    onChange={(e) => setMinEmpty(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                </div>
+              )}
             </div>
 
             <Button type="submit" fullWidth loading={saving}>

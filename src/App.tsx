@@ -15,6 +15,7 @@ import { CustomerListPage } from './pages/CustomerListPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DeliveryDetailPage } from './pages/DeliveryDetailPage';
 import { DeliveryOrdersPage } from './pages/DeliveryOrdersPage';
+import { ExpensesPage } from './pages/ExpensesPage';
 import { InitialSetupPage } from './pages/InitialSetupPage';
 import { InventoryAdjustmentPage } from './pages/InventoryAdjustmentPage';
 import { InventoryPage } from './pages/InventoryPage';
@@ -221,6 +222,14 @@ const AppRoutes: React.FC = () => {
         element={
           <ProtectedRoute>
             <WalletDetailPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/expenses"
+        element={
+          <ProtectedRoute>
+            <ExpensesPage />
           </ProtectedRoute>
         }
       />

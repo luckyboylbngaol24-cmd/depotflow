@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { clearAllDepotTables, db } from '../data/dexieDb';
 import { toWibDateKey, wibDateInputToIso } from '../lib/date';
 import { createCustomer } from '../services/customerService';
+import { recordExpense, voidExpense } from '../services/expenseService';
 import { adjustInventory } from '../services/inventoryService';
 import { allocateAmountFIFO, collectDebtPayment } from '../services/receivableService';
 import { generateFullReport } from '../services/reportService';
@@ -227,5 +228,85 @@ describe('DepotFlow — Data Integrity, Reversals & Validation Guards', () => {
     expect(updatedCash.current_balance).toBe(95_000);
     const check = await verifyWalletLedgerIntegrity(cashWallet.id);
     expect(check.matches).toBe(true);
+  });
+
+  it('Refill-on-demand default (no stock) allows sales/edits cleanly & expense void restores wallet ledger', async () => {
+    await clearAllDepotTables();
+    const sess = await runInitialSetup({
+      email: 'owner@depotflow.id',
+      password: 'Password123!',
+      businessName: 'Depot Isi Ulang Jaya',
+      ownerName: 'Pak Andi',
+      phone: '0812345678',
+      address: 'Jl. Tirta No. 9',
+      defaultPrice: 5000,
+      initialCash: 500_000,
+      initialBank: 0,
+      initialEwallet: 0,
+      initialFilled: 0,
+      initialEmpty: 0,
+    });
+
+    const settings = (await db.app_settings.where('owner_id').equals(sess.ownerId).first())!;
+    expect(settings.auto_deduct_filled).toBe(false);
+    expect(settings.auto_add_empty_on_return).toBe(false);
+
+    const wallets = await db.wallets.where('owner_id').equals(sess.ownerId).toArray();
+    const cashWallet = wallets.find((w) => w.type === 'cash')!;
+    const product = (await db.products.where('owner_id').equals(sess.ownerId).first())!;
+    const categories = await db.expense_categories.where('owner_id').equals(sess.ownerId).toArray();
+
+    expect(categories.some((c) => c.name === 'Maintenance Filter')).toBe(true);
+    const galonBaruCat = categories.find((c) => c.name === 'Pembelian Galon Baru');
+    expect(galonBaruCat).toBeDefined();
+
+    const cust = await createCustomer(sess.ownerId, { name: 'Warung Segar' });
+    const today = toWibDateKey();
+
+    // Create refill-on-demand sale without stock tracking
+    const { sale } = await createSale(sess.ownerId, {
+      customer_id: cust.id,
+      transaction_date: wibDateInputToIso(today, '09:00'),
+      items: [{ product_id: product.id, product_name: product.name, quantity: 10, unit_price: 5000 }],
+      discount: 0,
+      payment_method: 'cash',
+      paid_amount: 50_000,
+      wallet_id: cashWallet.id,
+      due_date: null,
+    });
+
+    // Editing quantity upwards must succeed cleanly without hitting stock guard
+    await editSale(sess.ownerId, sale.id, {
+      customer_id: cust.id,
+      transaction_date: wibDateInputToIso(today, '09:30'),
+      items: [{ product_id: product.id, product_name: product.name, quantity: 15, unit_price: 5000 }],
+      discount: 0,
+      due_date: today,
+      notes: 'Pelanggan tambah 5 galon saat diisi',
+    });
+
+    const filledAfter = (await db.inventory.filter((i) => i.item_type === 'filled_gallon').first())!;
+    expect(filledAfter.current_quantity).toBe(0);
+
+    // Record expense "Pembelian Galon Baru" Rp150,000 from cash wallet
+    const exp = await recordExpense(sess.ownerId, {
+      category_id: galonBaruCat!.id,
+      wallet_id: cashWallet.id,
+      amount: 150_000,
+      expense_date: wibDateInputToIso(today, '11:00'),
+      description: 'Beli 3 galon baru cadangan',
+    });
+
+    expect((await db.wallets.get(cashWallet.id))!.current_balance).toBe(400_000);
+    const reportBeforeVoid = await generateFullReport(sess.ownerId, today, today);
+    expect(reportBeforeVoid.summary.pengeluaranOperasional).toBe(150_000);
+
+    // Void expense restores wallet balance and zeros out operational expense
+    await voidExpense(sess.ownerId, exp.id, 'Batal beli galon baru');
+    expect((await db.wallets.get(cashWallet.id))!.current_balance).toBe(550_000);
+
+    const reportAfterVoid = await generateFullReport(sess.ownerId, today, today);
+    expect(reportAfterVoid.summary.pengeluaranOperasional).toBe(0);
+    expect((await verifyWalletLedgerIntegrity(cashWallet.id)).matches).toBe(true);
   });
 });

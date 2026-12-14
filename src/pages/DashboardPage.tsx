@@ -234,7 +234,7 @@ export const DashboardPage: React.FC = () => {
             <Link to="/expenses/new">
               <Button variant="outline" fullWidth size="sm">
                 <ArrowUpRight className="h-4 w-4 text-rose-500" />
-                Biaya
+                Pengeluaran
               </Button>
             </Link>
           </div>
@@ -263,13 +263,17 @@ export const DashboardPage: React.FC = () => {
               <p className="mt-0.5 text-[11.5px] text-slate-500 dark:text-[#8E8E93]">Tagihan belum lunas</p>
             </Card>
 
-            <Card className="p-4">
-              <p className="text-[11.5px] font-semibold text-slate-500 dark:text-[#98989D]">Pengeluaran</p>
-              <p className="tabular-nums mt-1 text-[20px] font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                {formatIDR(summary.pengeluaranOperasional)}
-              </p>
-              <p className="mt-0.5 text-[11.5px] text-slate-500 dark:text-[#8E8E93]">Biaya operasional</p>
-            </Card>
+            <Link to="/expenses" className="block">
+              <Card className="h-full p-4 transition-transform active:scale-[0.99]">
+                <p className="text-[11.5px] font-semibold text-slate-500 dark:text-[#98989D]">Pengeluaran</p>
+                <p className="tabular-nums mt-1 text-[20px] font-bold tracking-tight text-amber-600 dark:text-amber-400">
+                  {formatIDR(summary.pengeluaranOperasional)}
+                </p>
+                <p className="mt-0.5 text-[11.5px] font-semibold text-indigo-600 dark:text-indigo-400">
+                  Lihat &amp; catat &rarr;
+                </p>
+              </Card>
+            </Link>
 
             <Link to="/wallets" className="block">
               <Card className="h-full p-4 transition-transform active:scale-[0.99]">
@@ -343,15 +347,31 @@ export const DashboardPage: React.FC = () => {
         <section>
           <SectionHeader title="Operasional Depot" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Card className="flex items-center gap-3 p-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/12 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-300">
-                <Droplets className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="tabular-nums text-lg font-bold">{formatNumber(filledStock)}</p>
-                <p className="text-[11.5px] text-slate-500 dark:text-[#98989D]">Stok Galon Isi</p>
-              </div>
-            </Card>
+            {settings?.auto_deduct_filled ? (
+              <Link to="/inventory">
+                <Card className="flex items-center gap-3 p-3.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/12 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-300">
+                    <Droplets className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="tabular-nums text-lg font-bold">{formatNumber(filledStock)}</p>
+                    <p className="text-[11.5px] text-slate-500 dark:text-[#98989D]">Stok Galon Isi</p>
+                  </div>
+                </Card>
+              </Link>
+            ) : (
+              <Link to="/transactions">
+                <Card className="flex items-center gap-3 p-3.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/12 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-300">
+                    <Droplets className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="tabular-nums text-lg font-bold">{formatNumber(summary.totalGalonTerjual)}</p>
+                    <p className="text-[11.5px] text-slate-500 dark:text-[#98989D]">Galon Diisi</p>
+                  </div>
+                </Card>
+              </Link>
+            )}
             <Card className="flex items-center gap-3 p-3.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-500/12 text-sky-600 dark:bg-sky-400/15 dark:text-sky-300">
                 <ReceiptText className="h-5 w-5" />

@@ -34,8 +34,10 @@ export function buildDefaultSettings(params: {
   ownerId: string;
   defaultPrice?: number;
   isDemoData?: boolean;
+  trackStock?: boolean;
 }): AppSettings {
   const now = new Date().toISOString();
+  const trackStock = params.trackStock ?? false;
   return {
     id: generateUUID(),
     owner_id: params.ownerId,
@@ -48,8 +50,8 @@ export function buildDefaultSettings(params: {
     currency: 'IDR',
     min_filled_stock: 10,
     min_empty_stock: 5,
-    auto_deduct_filled: true,
-    auto_add_empty_on_return: true,
+    auto_deduct_filled: trackStock,
+    auto_add_empty_on_return: trackStock,
     last_backup_at: null,
     is_demo_data: params.isDemoData ?? false,
     created_at: now,
@@ -165,7 +167,8 @@ export function buildDefaultExpenseCategories(ownerId: string): ExpenseCategory[
     { name: 'Bensin', kind: 'operational' },
     { name: 'Listrik', kind: 'operational' },
     { name: 'Air Baku', kind: 'operational' },
-    { name: 'Filter', kind: 'operational' },
+    { name: 'Maintenance Filter', kind: 'operational' },
+    { name: 'Pembelian Galon Baru', kind: 'operational' },
     { name: 'Tutup Galon', kind: 'operational' },
     { name: 'Perawatan Mesin', kind: 'operational' },
     { name: 'Gaji', kind: 'operational' },

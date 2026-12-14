@@ -77,8 +77,8 @@ export const NewTransactionPage: React.FC = () => {
   const [duePreset, setDuePreset] = useState<DueDatePreset>('7_days');
   const [customDueDate, setCustomDueDate] = useState<string>(toWibDateKey());
   const [txDate, setTxDate] = useState<string>(toWibDateKey());
-  const [deductFilled, setDeductFilled] = useState<boolean>(true);
-  const [emptyReturned, setEmptyReturned] = useState<number>(1);
+  const [deductFilled, setDeductFilled] = useState<boolean>(false);
+  const [emptyReturned, setEmptyReturned] = useState<number>(0);
   const [allowNegativeStock, setAllowNegativeStock] = useState<boolean>(false);
   const [notes, setNotes] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
@@ -96,6 +96,7 @@ export const NewTransactionPage: React.FC = () => {
   useEffect(() => {
     if (settings) {
       setDeductFilled(settings.auto_deduct_filled);
+      setEmptyReturned((prev) => (settings.auto_add_empty_on_return ? (prev > 0 ? prev : quantity) : 0));
     }
   }, [settings]);
 
@@ -170,6 +171,7 @@ export const NewTransactionPage: React.FC = () => {
   const remainingDebt = Math.max(0, totalAmount - effectivePaid);
   const resolvedDueDate = remainingDebt > 0 ? resolveDueDatePreset(duePreset, txDate, customDueDate) : null;
 
+  const stockModeEnabled = Boolean(settings?.auto_deduct_filled || settings?.auto_add_empty_on_return);
   const filledStock = inventory.find((i) => i.item_type === 'filled_gallon')?.current_quantity ?? 0;
 
   const filteredCustomers = customers.filter(
@@ -183,6 +185,8 @@ export const NewTransactionPage: React.FC = () => {
     setQuantity(safe);
     if (settings?.auto_add_empty_on_return) {
       setEmptyReturned(safe);
+    } else {
+      setEmptyReturned(0);
     }
   };
 
@@ -209,8 +213,8 @@ export const NewTransactionPage: React.FC = () => {
         due_date: resolvedDueDate,
         reminder_enabled: remainingDebt > 0,
         notes,
-        deduct_filled_stock: deductFilled,
-        empty_returned_count: emptyReturned,
+        deduct_filled_stock: stockModeEnabled ? deductFilled : false,
+        empty_returned_count: stockModeEnabled ? emptyReturned : 0,
         allow_negative_stock: allowNegativeStock,
       });
 
@@ -240,9 +244,11 @@ export const NewTransactionPage: React.FC = () => {
             <span className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#98989D]">
               Produk & Jumlah
             </span>
-            <span className="rounded-full bg-indigo-500/12 dark:bg-indigo-400/15 px-2.5 py-0.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-              Stok Isi: {filledStock} galon
-            </span>
+            {stockModeEnabled && (
+              <span className="rounded-full bg-indigo-500/12 dark:bg-indigo-400/15 px-2.5 py-0.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                Stok Isi: {filledStock} galon
+              </span>
+            )}
           </div>
 
           {activeProducts.length > 1 && (
@@ -479,44 +485,55 @@ export const NewTransactionPage: React.FC = () => {
 
         {/* Tanggal, Stok & Catatan */}
         <Card className="space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2">
+          {stockModeEnabled ? (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input
+                  label="Tanggal Transaksi"
+                  type="date"
+                  value={txDate}
+                  onChange={(e) => setTxDate(e.target.value)}
+                />
+                <Input
+                  label="Galon Kosong Dikembalikan"
+                  type="number"
+                  min={0}
+                  value={emptyReturned}
+                  onChange={(e) => setEmptyReturned(Math.max(0, Number(e.target.value) || 0))}
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label className="flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-[#E5E5EA]">
+                  <input
+                    type="checkbox"
+                    checked={deductFilled}
+                    onChange={(e) => setDeductFilled(e.target.checked)}
+                    className="h-4 w-4 accent-indigo-600 dark:accent-indigo-400"
+                  />
+                  Kurangi stok galon isi ({quantity} galon) secara otomatis
+                </label>
+                {deductFilled && filledStock < quantity && (
+                  <label className="flex items-center gap-2.5 rounded-xl border border-amber-500/25 dark:border-amber-400/25 bg-amber-500/12 dark:bg-amber-400/15 p-2.5 text-xs font-medium text-amber-800 dark:text-amber-200">
+                    <input
+                      type="checkbox"
+                      checked={allowNegativeStock}
+                      onChange={(e) => setAllowNegativeStock(e.target.checked)}
+                      className="h-4 w-4 accent-[#C97A12]"
+                    />
+                    Stok galon isi ({filledStock}) kurang dari {quantity}. Izinkan simpan transaksi tanpa batas stok.
+                  </label>
+                )}
+              </div>
+            </>
+          ) : (
             <Input
               label="Tanggal Transaksi"
               type="date"
               value={txDate}
               onChange={(e) => setTxDate(e.target.value)}
             />
-            <Input
-              label="Galon Kosong Dikembalikan"
-              type="number"
-              min={0}
-              value={emptyReturned}
-              onChange={(e) => setEmptyReturned(Math.max(0, Number(e.target.value) || 0))}
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label className="flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-[#E5E5EA]">
-              <input
-                type="checkbox"
-                checked={deductFilled}
-                onChange={(e) => setDeductFilled(e.target.checked)}
-                className="h-4 w-4 accent-indigo-600 dark:accent-indigo-400"
-              />
-              Kurangi stok galon isi ({quantity} galon) secara otomatis
-            </label>
-            {deductFilled && filledStock < quantity && (
-              <label className="flex items-center gap-2.5 rounded-xl border border-amber-500/25 dark:border-amber-400/25 bg-amber-500/12 dark:bg-amber-400/15 p-2.5 text-xs font-medium text-amber-800 dark:text-amber-200">
-                <input
-                  type="checkbox"
-                  checked={allowNegativeStock}
-                  onChange={(e) => setAllowNegativeStock(e.target.checked)}
-                  className="h-4 w-4 accent-[#C97A12]"
-                />
-                Stok galon isi ({filledStock}) kurang dari {quantity}. Izinkan simpan transaksi tanpa batas stok.
-              </label>
-            )}
-          </div>
+          )}
 
           <Textarea
             label="Catatan (Opsional)"

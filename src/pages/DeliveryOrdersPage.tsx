@@ -19,7 +19,7 @@ import { createDeliveryOrder } from '../services/deliveryService';
 
 const STATUS_LABEL: Record<DeliveryStatus, string> = {
   pending: 'Menunggu',
-  processing: 'Disiapkan',
+  processing: 'Sedang Diisi',
   on_delivery: 'Dalam Pengantaran',
   completed: 'Selesai',
   cancelled: 'Dibatalkan',

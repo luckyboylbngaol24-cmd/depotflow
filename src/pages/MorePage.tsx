@@ -1,4 +1,5 @@
 import {
+  ArrowUpRight,
   Bell,
   CheckSquare,
   ChevronRight,
@@ -26,6 +27,12 @@ export const MorePage: React.FC = () => {
 
   const items = [
     {
+      to: '/expenses',
+      title: 'Pengeluaran Usaha',
+      desc: 'Bensin, maintenance filter, beli galon baru & biaya',
+      icon: ArrowUpRight,
+    },
+    {
       to: '/receivables',
       title: 'Utang Piutang',
       desc: 'Daftar tagihan belum lunas & penagihan',
@@ -37,12 +44,6 @@ export const MorePage: React.FC = () => {
       desc: 'Jadwal pengingat harian, Push & WhatsApp',
       icon: Bell,
       badge: unread > 0 ? `${unread} baru` : undefined,
-    },
-    {
-      to: '/inventory',
-      title: 'Stok Galon',
-      desc: 'Kelola stok galon isi dan galon kosong',
-      icon: Package,
     },
     {
       to: '/deliveries',
@@ -65,8 +66,14 @@ export const MorePage: React.FC = () => {
     {
       to: '/settings',
       title: 'Pengaturan Depot',
-      desc: 'Harga galon, profil, wallet, stok & pengingat',
+      desc: 'Harga galon, profil, wallet, kategori & pengingat',
       icon: Settings,
+    },
+    {
+      to: '/inventory',
+      title: 'Stok Galon (Opsional)',
+      desc: 'Aktifkan di Pengaturan jika ingin melacak stok galon',
+      icon: Package,
     },
     {
       to: '/backup-sync',

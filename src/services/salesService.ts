@@ -383,7 +383,6 @@ export async function editSale(
   }
 
   const now = new Date().toISOString();
-  const deductFilled = input.deduct_filled_stock ?? true;
   let updatedSale!: Sale;
 
   await db.transaction(
@@ -456,6 +455,14 @@ export async function editSale(
           updated_at: now,
         });
       }
+
+      const hadInitialStockDeduction =
+        (await db.inventory_movements
+          .where('reference_id')
+          .equals(saleId)
+          .filter((m) => m.movement_type === 'sale')
+          .count()) > 0;
+      const deductFilled = input.deduct_filled_stock ?? hadInitialStockDeduction;
 
       if (deductFilled && qtyDelta !== 0) {
         const filledInv = await db.inventory

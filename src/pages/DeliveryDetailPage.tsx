@@ -17,7 +17,7 @@ import { updateDeliveryOrder, updateDeliveryStatus } from '../services/deliveryS
 
 const STATUS_OPTIONS: Array<{ id: DeliveryStatus; label: string }> = [
   { id: 'pending', label: 'Menunggu (Pending)' },
-  { id: 'processing', label: 'Disiapkan (Processing)' },
+  { id: 'processing', label: 'Sedang Diisi (Processing)' },
   { id: 'on_delivery', label: 'Dalam Pengantaran (On Delivery)' },
   { id: 'completed', label: 'Selesai (Completed)' },
   { id: 'cancelled', label: 'Dibatalkan (Cancelled)' },

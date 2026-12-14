@@ -26,8 +26,9 @@ export interface InitialSetupInput {
   initialCash: number;
   initialBank: number;
   initialEwallet: number;
-  initialFilled: number;
-  initialEmpty: number;
+  initialFilled?: number;
+  initialEmpty?: number;
+  trackStock?: boolean;
 }
 
 export async function runInitialSetup(input: InitialSetupInput): Promise<AuthSessionState> {
@@ -58,8 +59,9 @@ export async function runInitialSetup(input: InitialSetupInput): Promise<AuthSes
         initialCash: input.initialCash,
         initialBank: input.initialBank,
         initialEwallet: input.initialEwallet,
-        initialFilled: input.initialFilled,
-        initialEmpty: input.initialEmpty,
+        initialFilled: input.initialFilled ?? 0,
+        initialEmpty: input.initialEmpty ?? 0,
+        trackStock: input.trackStock ?? false,
       },
     });
     if (error) {
@@ -112,6 +114,7 @@ export async function runInitialSetup(input: InitialSetupInput): Promise<AuthSes
       ownerId,
       defaultPrice: input.defaultPrice || 5000,
       isDemoData: false,
+      trackStock: input.trackStock ?? false,
     });
     const notifPref = buildDefaultNotificationPref(ownerId);
     const products = buildDefaultProducts(ownerId, input.defaultPrice || 5000);
@@ -121,8 +124,8 @@ export async function runInitialSetup(input: InitialSetupInput): Promise<AuthSes
       ewallet: input.initialEwallet,
     });
     const inventory = buildDefaultInventory(ownerId, {
-      filled: input.initialFilled,
-      empty: input.initialEmpty,
+      filled: input.initialFilled ?? 0,
+      empty: input.initialEmpty ?? 0,
     });
     const categories = buildDefaultExpenseCategories(ownerId);
 

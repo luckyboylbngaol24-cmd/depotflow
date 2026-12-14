@@ -1,16 +1,18 @@
-import { ArrowUpRight, Camera, Info } from 'lucide-react';
+import { ArrowUpRight, Camera, Info, Plus } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { Dialog } from '../components/ui/Dialog';
 import { CurrencyInput, Input, Select, Textarea } from '../components/ui/Input';
+import type { ExpenseKind } from '../domain/types';
 import { useAuth } from '../hooks/useAuth';
 import { useExpenseCategories, useWallets } from '../hooks/useDepotData';
 import { useToast } from '../hooks/useToast';
 import { toWibDateKey, wibDateInputToIso } from '../lib/date';
 import { formatIDR } from '../lib/format';
 import { AppShell } from '../layouts/AppShell';
-import { recordExpense } from '../services/expenseService';
+import { addExpenseCategory, recordExpense } from '../services/expenseService';
 
 export const AddExpensePage: React.FC = () => {
   const { session } = useAuth();
@@ -28,6 +30,11 @@ export const AddExpensePage: React.FC = () => {
   const [description, setDescription] = useState('');
   const [receiptDataUrl, setReceiptDataUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const [catModalOpen, setCatModalOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+  const [newCatKind, setNewCatKind] = useState<ExpenseKind>('operational');
+  const [savingCat, setSavingCat] = useState(false);
 
   useEffect(() => {
     if (categories.length > 0 && !categoryId) setCategoryId(categories[0].id);
@@ -72,7 +79,7 @@ export const AddExpensePage: React.FC = () => {
           ? `Pengambilan prive ${formatIDR(amount)} tercatat.`
           : `Pengeluaran ${formatIDR(amount)} berhasil dicatat.`,
       );
-      navigate('/wallets', { replace: true });
+      navigate('/expenses', { replace: true });
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Gagal menyimpan pengeluaran.', 'error');
     } finally {
@@ -80,8 +87,26 @@ export const AddExpensePage: React.FC = () => {
     }
   };
 
+  const handleAddCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ownerId) return;
+    setSavingCat(true);
+    try {
+      const created = await addExpenseCategory(ownerId, newCatName, newCatKind);
+      setCategoryId(created.id);
+      setNewCatName('');
+      setNewCatKind('operational');
+      setCatModalOpen(false);
+      showToast(`Kategori "${created.name}" ditambahkan.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal menambah kategori.', 'error');
+    } finally {
+      setSavingCat(false);
+    }
+  };
+
   return (
-    <AppShell title="Catat Pengeluaran / Prive" subtitle="Mengurangi saldo wallet otomatis" showBack backTo="/wallets">
+    <AppShell title="Catat Pengeluaran / Prive" subtitle="Mengurangi saldo wallet otomatis" showBack backTo="/expenses">
       <div className="space-y-4">
         {selectedCategory && selectedCategory.kind !== 'operational' && (
           <div className="flex items-start gap-2.5 rounded-2xl border border-amber-500/25 dark:border-amber-400/25 bg-amber-500/12 dark:bg-amber-400/15 p-3.5 text-xs text-amber-800 dark:text-amber-200">
@@ -96,31 +121,45 @@ export const AddExpensePage: React.FC = () => {
 
         <Card>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <Select
-              label="Kategori"
-              required
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-            >
-              <optgroup label="Biaya Operasional Depot">
-                {categories
-                  .filter((c) => c.kind === 'operational')
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-              </optgroup>
-              <optgroup label="Modal Pemilik & Pinjaman (Non-Operasional)">
-                {categories
-                  .filter((c) => c.kind !== 'operational')
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-              </optgroup>
-            </Select>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="block text-[12px] font-semibold text-slate-600 dark:text-[#AEAEB2]">
+                  Kategori <span className="text-rose-500">*</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setCatModalOpen(true)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Kategori Baru
+                </button>
+              </div>
+              <Select
+                required
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+              >
+                <optgroup label="Biaya Operasional Depot">
+                  {categories
+                    .filter((c) => c.kind === 'operational')
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Modal Pemilik & Pinjaman (Non-Operasional)">
+                  {categories
+                    .filter((c) => c.kind !== 'operational')
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                </optgroup>
+              </Select>
+            </div>
 
             <CurrencyInput label="Nominal" value={amount} onChange={setAmount} required />
 
@@ -150,7 +189,7 @@ export const AddExpensePage: React.FC = () => {
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Mis. Bensin motor pengantaran / Beli tutup galon 100 pcs"
+              placeholder="Mis. Bensin motor antar / Ganti filter karbon / Beli 5 galon baru"
             />
 
             <div className="space-y-2">
@@ -176,6 +215,31 @@ export const AddExpensePage: React.FC = () => {
           </form>
         </Card>
       </div>
+
+      <Dialog open={catModalOpen} onClose={() => setCatModalOpen(false)} title="Tambah Kategori Pengeluaran">
+        <form onSubmit={handleAddCategory} className="space-y-3">
+          <Input
+            label="Nama Kategori"
+            required
+            value={newCatName}
+            onChange={(e) => setNewCatName(e.target.value)}
+            placeholder="Mis. Pembelian Galon Baru / Servis Pompa"
+          />
+          <Select
+            label="Kelompok Biaya"
+            value={newCatKind}
+            onChange={(e) => setNewCatKind(e.target.value as ExpenseKind)}
+          >
+            <option value="operational">Biaya Operasional Depot</option>
+            <option value="equity">Pengambilan Pribadi / Prive</option>
+            <option value="financing">Pembayaran Pinjaman</option>
+          </Select>
+          <Button type="submit" fullWidth loading={savingCat}>
+            <Plus className="h-4 w-4" />
+            Simpan Kategori
+          </Button>
+        </form>
+      </Dialog>
     </AppShell>
   );
 };
