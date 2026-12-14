@@ -1,0 +1,313 @@
+import {
+  AlertTriangle,
+  CloudCheck,
+  CloudOff,
+  Download,
+  RefreshCw,
+  RotateCcw,
+  Sparkles,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import React, { useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Badge } from '../components/ui/Badge';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { ConfirmDialog } from '../components/ui/Dialog';
+import { clearAllDepotTables, db } from '../data/dexieDb';
+import { useAuth } from '../hooks/useAuth';
+import { useAppSettings } from '../hooks/useDepotData';
+import { useToast } from '../hooks/useToast';
+import { formatDateTimeWIB } from '../lib/date';
+import { AppShell } from '../layouts/AppShell';
+import { exportFullBackupJson, restoreFullBackupJson } from '../services/exportService';
+import { seedExplicitDemoData } from '../services/setupService';
+import { useSync } from '../sync/SyncContext';
+import { syncEngine } from '../sync/syncEngine';
+
+export const BackupSyncPage: React.FC = () => {
+  const { session, refreshAuth } = useAuth();
+  const { showToast } = useToast();
+  const ownerId = session?.ownerId ?? '';
+  const settings = useAppSettings(ownerId);
+  const { isOnline, isSyncing, cloudConfigured, pendingCount, failedCount, lastSyncedAt, lastError, syncNow, retryAllFailed } =
+    useSync();
+
+  const queueItems = useLiveQuery(async () => {
+    const all = await db.sync_queue.toArray();
+    return all.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }, []) ?? [];
+
+  const syncLogs = useLiveQuery(async () => {
+    const all = await db.sync_logs.toArray();
+    return all.sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 20);
+  }, []) ?? [];
+
+  const auditLogs = useLiveQuery(async () => {
+    const all = await db.audit_logs.toArray();
+    return all.sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 20);
+  }, []) ?? [];
+
+  const [pulling, setPulling] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  const handleSyncNow = async () => {
+    const res = await syncNow();
+    if (!cloudConfigured) {
+      showToast('Supabase belum dihubungkan di .env — data tetap aman tersimpan di antrean lokal.', 'info');
+    } else if (!isOnline) {
+      showToast('Sedang offline. Antrean akan otomatis tersinkron saat internet kembali.', 'warning');
+    } else if (res.failed > 0) {
+      showToast(`${res.synced} berhasil, ${res.failed} gagal sinkron.`, 'error');
+    } else {
+      showToast(`Sinkronisasi selesai (${res.synced} item dikirim).`);
+    }
+  };
+
+  const handlePullServer = async () => {
+    setPulling(true);
+    try {
+      const res = await syncEngine.pullFromServer(ownerId);
+      if (res.ok) showToast('Data terbaru berhasil ditarik dari cloud!');
+      else showToast(res.error || 'Gagal menarik data server.', 'warning');
+    } finally {
+      setPulling(false);
+    }
+  };
+
+  const handleBackupDownload = async () => {
+    await exportFullBackupJson(ownerId);
+    showToast('File backup JSON berhasil diunduh!');
+  };
+
+  const handleRestoreFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        if (typeof reader.result === 'string') {
+          await restoreFullBackupJson(reader.result);
+          showToast('Data backup berhasil dipulihkan!');
+          await refreshAuth();
+        }
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Gagal memulihkan backup.', 'error');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const handleLoadDemo = async () => {
+    try {
+      await seedExplicitDemoData(ownerId);
+      showToast('Data Contoh (Demo) ditambahkan');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal memuat data demo.', 'error');
+    }
+  };
+
+  const handleResetAll = async () => {
+    await clearAllDepotTables();
+    setConfirmReset(false);
+    await refreshAuth();
+    showToast('Seluruh data lokal dibersihkan. Silakan setup ulang.');
+  };
+
+  return (
+    <AppShell title="Backup & Sinkronisasi" subtitle="Status offline-first, antrean & cadangan data" showBack backTo="/more">
+      <div className="space-y-4">
+        {/* Live Sync Status Card */}
+        <Card className="space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div
+                className={`flex h-11 w-11 items-center justify-center rounded-xl ${
+                  !isOnline
+                    ? 'bg-amber-100 text-amber-800'
+                    : failedCount > 0
+                      ? 'bg-red-100 text-[#C83A3A]'
+                      : 'bg-[#DDF2ED] text-[#176B61]'
+                }`}
+              >
+                {isOnline ? <CloudCheck className="h-5 w-5" /> : <CloudOff className="h-5 w-5" />}
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-[#202B29]">
+                  {!isOnline
+                    ? 'Status: Offline'
+                    : isSyncing
+                      ? 'Status: Sedang Menyinkronkan...'
+                      : failedCount > 0
+                        ? 'Status: Sinkronisasi Gagal'
+                        : cloudConfigured
+                          ? pendingCount > 0
+                            ? 'Status: Menunggu Sinkronisasi'
+                            : 'Status: Online & Tersinkron'
+                          : 'Status: Mode Lokal (Menunggu Koneksi Cloud)'}
+                </h2>
+                <p className="text-xs text-[#5B6B68]">
+                  Antrean pending: <strong>{pendingCount}</strong> · Gagal/konflik: <strong>{failedCount}</strong>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {!cloudConfigured && (
+            <div className="rounded-xl border border-[#DCEAE7] bg-[#F2FBF9] p-3 text-xs leading-relaxed text-[#176B61]">
+              Cloud Supabase belum dihubungkan pada <code>.env</code>. Semua transaksi disimpan secara aman di IndexedDB dan antrean tidak ditandai tersinkron sampai server mengonfirmasi keberhasilan.
+            </div>
+          )}
+
+          {lastError && (
+            <div className="flex items-center gap-2 rounded-xl bg-red-50 p-3 text-xs text-[#C83A3A]">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>{lastError}</span>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={handleSyncNow} loading={isSyncing}>
+              <RefreshCw className="h-4 w-4" />
+              Sinkronkan Sekarang
+            </Button>
+            {failedCount > 0 && (
+              <Button size="sm" variant="secondary" onClick={() => void retryAllFailed()}>
+                <RotateCcw className="h-4 w-4" />
+                Ulangi yang Gagal
+              </Button>
+            )}
+            {cloudConfigured && isOnline && (
+              <Button size="sm" variant="outline" onClick={handlePullServer} loading={pulling}>
+                Tarik Data Server
+              </Button>
+            )}
+          </div>
+          {lastSyncedAt && (
+            <p className="text-[11px] text-[#5B6B68]">Terakhir sinkron: {formatDateTimeWIB(lastSyncedAt)}</p>
+          )}
+        </Card>
+
+        {/* Manual Backup & Restore */}
+        <Card className="space-y-3">
+          <div>
+            <h2 className="text-sm font-bold text-[#202B29]">Backup Manual (JSON)</h2>
+            <p className="text-xs text-[#5B6B68]">
+              Backup terakhir:{' '}
+              {settings?.last_backup_at ? formatDateTimeWIB(settings.last_backup_at) : 'Belum pernah backup'}
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button variant="secondary" onClick={handleBackupDownload}>
+              <Download className="h-4 w-4" />
+              Unduh Backup
+            </Button>
+            <label className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D5E0DD] bg-white px-4 text-sm font-semibold text-[#202B29] hover:bg-[#F2F6F5]">
+              <Upload className="h-4 w-4" />
+              Pulihkan File
+              <input type="file" accept="application/json" onChange={handleRestoreFile} className="hidden" />
+            </label>
+          </div>
+        </Card>
+
+        {/* Queue Items */}
+        <Card className="space-y-2.5">
+          <h2 className="text-sm font-bold text-[#202B29]">
+            Antrean Sinkronisasi ({queueItems.filter((q) => q.status !== 'synced').length} aktif)
+          </h2>
+          {queueItems.length === 0 ? (
+            <p className="text-xs text-[#5B6B68]">Antrean kosong.</p>
+          ) : (
+            <div className="divide-y divide-[#EEF2F1]">
+              {queueItems.slice(0, 15).map((q) => (
+                <div key={q.id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-[#202B29]">{q.operation_type}</span>
+                      <Badge
+                        variant={
+                          q.status === 'synced'
+                            ? 'success'
+                            : q.status === 'failed' || q.status === 'conflict'
+                              ? 'danger'
+                              : 'warning'
+                        }
+                      >
+                        {q.status}
+                      </Badge>
+                    </div>
+                    <p className="text-[11px] text-[#5B6B68]">
+                      Key: {q.idempotency_key.slice(0, 8)}... · {formatDateTimeWIB(q.created_at)}
+                    </p>
+                    {q.last_error && <p className="text-[11px] text-[#C83A3A]">{q.last_error}</p>}
+                  </div>
+                  {q.status !== 'synced' && (
+                    <div className="flex gap-1">
+                      <button
+                        type="button"
+                        onClick={() => void syncEngine.retryFailedItem(q.id)}
+                        className="rounded-lg p-1.5 text-[#176B61] hover:bg-[#DDF2ED]"
+                        title="Ulangi"
+                      >
+                        <RotateCcw className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void syncEngine.discardQueueItem(q.id)}
+                        className="rounded-lg p-1.5 text-[#C83A3A] hover:bg-red-50"
+                        title="Hapus antrean"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        {/* Sync & Audit Logs */}
+        <Card className="space-y-2">
+          <h2 className="text-sm font-bold text-[#202B29]">Log Sinkronisasi & Audit ({syncLogs.length + auditLogs.length})</h2>
+          <div className="max-h-56 divide-y divide-[#EEF2F1] overflow-y-auto text-xs">
+            {auditLogs.map((a) => (
+              <div key={a.id} className="py-2">
+                <span className="font-bold text-[#202B29]">
+                  [Audit] {a.entity_type}.{a.action}
+                </span>{' '}
+                <span className="text-[#5B6B68]">· {formatDateTimeWIB(a.created_at)}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        {/* Demo & Reset Tools */}
+        <Card className="space-y-2.5">
+          <h2 className="text-sm font-bold text-[#202B29]">Simulasi Demo & Reset Lokal</h2>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <Button variant="outline" onClick={handleLoadDemo}>
+              <Sparkles className="h-4 w-4 text-[#176B61]" />
+              Muat Data Contoh (Demo)
+            </Button>
+            <Button variant="danger" onClick={() => setConfirmReset(true)}>
+              <Trash2 className="h-4 w-4" />
+              Reset Semua Data Lokal
+            </Button>
+          </div>
+        </Card>
+      </div>
+
+      <ConfirmDialog
+        open={confirmReset}
+        onClose={() => setConfirmReset(false)}
+        onConfirm={handleResetAll}
+        variant="danger"
+        title="Hapus Semua Data Lokal?"
+        description="Tindakan ini menghapus seluruh database IndexedDB di perangkat ini dan mengembalikan ke halaman Setup Awal. Pastikan Anda sudah mengunduh Backup JSON terlebih dahulu."
+        confirmLabel="Ya, Reset Data Lokal"
+      />
+    </AppShell>
+  );
+};

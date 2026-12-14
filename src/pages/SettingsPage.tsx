@@ -1,0 +1,498 @@
+import { KeyRound, LogOut, Plus, Save, Wallet as WalletIcon } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Badge } from '../components/ui/Badge';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { CurrencyInput, Input, Select } from '../components/ui/Input';
+import type { WalletType } from '../domain/types';
+import { useAuth } from '../hooks/useAuth';
+import {
+  useAppSettings,
+  useExpenseCategories,
+  useProducts,
+  useProfile,
+  useWallets,
+} from '../hooks/useDepotData';
+import { useToast } from '../hooks/useToast';
+import { formatDateTimeWIB } from '../lib/date';
+import { formatIDR } from '../lib/format';
+import { AppShell } from '../layouts/AppShell';
+import { updateOwnerPassword } from '../services/authService';
+import { addExpenseCategory, toggleExpenseCategory } from '../services/expenseService';
+import { upsertProduct } from '../services/productService';
+import { updateAppSettings, updateBusinessProfile } from '../services/settingsService';
+import { createWallet, updateWallet } from '../services/walletService';
+
+export const SettingsPage: React.FC = () => {
+  const { session, signOut } = useAuth();
+  const { showToast } = useToast();
+  const ownerId = session?.ownerId ?? '';
+
+  const profile = useProfile(ownerId);
+  const settings = useAppSettings(ownerId);
+  const wallets = useWallets(ownerId) ?? [];
+  const products = useProducts(ownerId) ?? [];
+  const categories = useExpenseCategories(ownerId) ?? [];
+
+  // Business
+  const [businessName, setBusinessName] = useState('');
+  const [ownerName, setOwnerName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
+
+  // Pricing & Inventory & Reminder
+  const [defaultPrice, setDefaultPrice] = useState(5000);
+  const [cogsPerGallon, setCogsPerGallon] = useState(0);
+  const [reminderEnabled, setReminderEnabled] = useState(true);
+  const [reminderTime, setReminderTime] = useState('09:00');
+  const [reminderFreq, setReminderFreq] = useState<'daily' | 'due_only'>('daily');
+  const [reminderScope, setReminderScope] = useState<'all' | 'selected'>('all');
+  const [minFilled, setMinFilled] = useState(10);
+  const [minEmpty, setMinEmpty] = useState(5);
+  const [autoDeductFilled, setAutoDeductFilled] = useState(true);
+  const [autoAddEmpty, setAutoAddEmpty] = useState(true);
+
+  // Add Product / Wallet / Category
+  const [newProdName, setNewProdName] = useState('');
+  const [newProdPrice, setNewProdPrice] = useState(5000);
+  const [newWalletName, setNewWalletName] = useState('');
+  const [newWalletType, setNewWalletType] = useState<WalletType>('cash');
+  const [newWalletBalance, setNewWalletBalance] = useState(0);
+  const [newCategoryName, setNewCategoryName] = useState('');
+
+  // Password
+  const [currentPw, setCurrentPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (profile) {
+      setBusinessName(profile.business_name);
+      setOwnerName(profile.owner_name);
+      setPhone(profile.phone);
+      setAddress(profile.address);
+    }
+  }, [profile]);
+
+  useEffect(() => {
+    if (settings) {
+      setDefaultPrice(settings.default_price);
+      setCogsPerGallon(settings.cogs_per_gallon);
+      setReminderEnabled(settings.reminder_enabled);
+      setReminderTime(settings.reminder_time);
+      setReminderFreq(settings.default_reminder_frequency);
+      setReminderScope(settings.reminder_scope);
+      setMinFilled(settings.min_filled_stock);
+      setMinEmpty(settings.min_empty_stock);
+      setAutoDeductFilled(settings.auto_deduct_filled);
+      setAutoAddEmpty(settings.auto_add_empty_on_return);
+    }
+  }, [settings]);
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await updateBusinessProfile(ownerId, {
+        business_name: businessName,
+        owner_name: ownerName,
+        phone,
+        address,
+      });
+      showToast('Profil usaha berhasil disimpan');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal menyimpan profil.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveAppSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await updateAppSettings(ownerId, {
+        default_price: defaultPrice,
+        cogs_per_gallon: cogsPerGallon,
+        reminder_enabled: reminderEnabled,
+        reminder_time: reminderTime,
+        default_reminder_frequency: reminderFreq,
+        reminder_scope: reminderScope,
+        min_filled_stock: minFilled,
+        min_empty_stock: minEmpty,
+        auto_deduct_filled: autoDeductFilled,
+        auto_add_empty_on_return: autoAddEmpty,
+      });
+      showToast('Pengaturan harga, stok & pengingat disimpan');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal menyimpan pengaturan.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAddProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await upsertProduct(ownerId, { name: newProdName, price: newProdPrice });
+      setNewProdName('');
+      showToast('Produk baru ditambahkan');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal menambah produk.', 'error');
+    }
+  };
+
+  const handleAddWallet = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await createWallet(ownerId, {
+        name: newWalletName,
+        type: newWalletType,
+        initial_balance: newWalletBalance,
+      });
+      setNewWalletName('');
+      setNewWalletBalance(0);
+      showToast('Wallet baru ditambahkan');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal menambah wallet.', 'error');
+    }
+  };
+
+  const handleAddCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await addExpenseCategory(ownerId, newCategoryName, 'operational');
+      setNewCategoryName('');
+      showToast('Kategori pengeluaran ditambahkan');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal menambah kategori.', 'error');
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await updateOwnerPassword(currentPw, newPw);
+      setCurrentPw('');
+      setNewPw('');
+      showToast('Kata sandi pemilik berhasil diperbarui');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal mengubah kata sandi.', 'error');
+    }
+  };
+
+  return (
+    <AppShell title="Pengaturan" subtitle="Konfigurasi usaha, harga, wallet, stok & pengingat" showBack backTo="/more">
+      <div className="space-y-4">
+        {/* Business Profile */}
+        <Card>
+          <form onSubmit={handleSaveProfile} className="space-y-3">
+            <h2 className="text-sm font-bold text-[#176B61]">Profil Usaha</h2>
+            <Input
+              label="Nama Depot"
+              required
+              value={businessName}
+              onChange={(e) => setBusinessName(e.target.value)}
+            />
+            <Input
+              label="Nama Pemilik"
+              required
+              value={ownerName}
+              onChange={(e) => setOwnerName(e.target.value)}
+            />
+            <Input
+              label="Nomor WhatsApp Depot"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
+            <Input
+              label="Alamat Depot"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
+            <Button type="submit" fullWidth loading={saving}>
+              <Save className="h-4 w-4" />
+              Simpan Profil
+            </Button>
+          </form>
+        </Card>
+
+        {/* Pricing, Reminders & Inventory Rules */}
+        <Card>
+          <form onSubmit={handleSaveAppSettings} className="space-y-4">
+            <h2 className="text-sm font-bold text-[#176B61]">Harga, Pengingat & Stok</h2>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <CurrencyInput
+                label="Harga Default Air Isi Ulang / Galon"
+                value={defaultPrice}
+                onChange={setDefaultPrice}
+              />
+              <CurrencyInput
+                label="HPP / Biaya Produksi per Galon (Opsional)"
+                value={cogsPerGallon}
+                onChange={setCogsPerGallon}
+                hint="Isi 0 jika belum dihitung agar laporan laba jujur sebagai estimasi."
+              />
+            </div>
+
+            <div className="space-y-2.5 border-t border-[#EEF2F1] pt-3">
+              <label className="flex items-center gap-2.5 text-xs font-bold text-[#202B29]">
+                <input
+                  type="checkbox"
+                  checked={reminderEnabled}
+                  onChange={(e) => setReminderEnabled(e.target.checked)}
+                  className="h-4 w-4 accent-[#176B61]"
+                />
+                Aktifkan Pengingat Tagihan Harian
+              </label>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Input
+                  label="Jam Pengingat (WIB)"
+                  type="time"
+                  value={reminderTime}
+                  onChange={(e) => setReminderTime(e.target.value)}
+                />
+                <Select
+                  label="Frekuensi"
+                  value={reminderFreq}
+                  onChange={(e) => setReminderFreq(e.target.value as 'daily' | 'due_only')}
+                >
+                  <option value="daily">Setiap hari hingga lunas</option>
+                  <option value="due_only">Hanya saat/lewat jatuh tempo</option>
+                </Select>
+                <Select
+                  label="Cakupan Tagihan"
+                  value={reminderScope}
+                  onChange={(e) => setReminderScope(e.target.value as 'all' | 'selected')}
+                >
+                  <option value="all">Semua tagihan belum lunas</option>
+                  <option value="selected">Hanya tagihan bertanda aktif</option>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-2.5 border-t border-[#EEF2F1] pt-3">
+              <div className="grid grid-cols-2 gap-3">
+                <Input
+                  label="Batas Min. Galon Isi"
+                  type="number"
+                  min={0}
+                  value={minFilled}
+                  onChange={(e) => setMinFilled(Math.max(0, Number(e.target.value) || 0))}
+                />
+                <Input
+                  label="Batas Min. Galon Kosong"
+                  type="number"
+                  min={0}
+                  value={minEmpty}
+                  onChange={(e) => setMinEmpty(Math.max(0, Number(e.target.value) || 0))}
+                />
+              </div>
+              <label className="flex items-center gap-2.5 text-xs font-medium text-[#202B29]">
+                <input
+                  type="checkbox"
+                  checked={autoDeductFilled}
+                  onChange={(e) => setAutoDeductFilled(e.target.checked)}
+                  className="h-4 w-4 accent-[#176B61]"
+                />
+                Otomatis kurangi stok galon isi saat penjualan
+              </label>
+              <label className="flex items-center gap-2.5 text-xs font-medium text-[#202B29]">
+                <input
+                  type="checkbox"
+                  checked={autoAddEmpty}
+                  onChange={(e) => setAutoAddEmpty(e.target.checked)}
+                  className="h-4 w-4 accent-[#176B61]"
+                />
+                Otomatis tambah stok galon kosong saat pengembalian
+              </label>
+            </div>
+
+            <Button type="submit" fullWidth loading={saving}>
+              <Save className="h-4 w-4" />
+              Simpan Pengaturan Operasional
+            </Button>
+          </form>
+        </Card>
+
+        {/* Products */}
+        <Card className="space-y-3">
+          <h2 className="text-sm font-bold text-[#176B61]">Daftar Produk</h2>
+          <div className="divide-y divide-[#EEF2F1]">
+            {products.map((p) => (
+              <div key={p.id} className="flex items-center justify-between py-2 text-xs">
+                <div>
+                  <p className="font-bold text-[#202B29]">{p.name}</p>
+                  <p className="text-[#5B6B68]">
+                    {formatIDR(p.price)} / {p.unit}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void upsertProduct(ownerId, {
+                      id: p.id,
+                      name: p.name,
+                      price: p.price,
+                      is_active: !p.is_active,
+                    })
+                  }
+                  className="font-semibold text-[#176B61]"
+                >
+                  <Badge variant={p.is_active ? 'success' : 'neutral'}>
+                    {p.is_active ? 'Aktif' : 'Nonaktif'}
+                  </Badge>
+                </button>
+              </div>
+            ))}
+          </div>
+          <form onSubmit={handleAddProduct} className="grid grid-cols-1 gap-2 border-t border-[#EEF2F1] pt-3 sm:grid-cols-3">
+            <Input
+              placeholder="Nama produk (mis. Galon RO)"
+              value={newProdName}
+              onChange={(e) => setNewProdName(e.target.value)}
+            />
+            <CurrencyInput value={newProdPrice} onChange={setNewProdPrice} />
+            <Button type="submit" variant="secondary">
+              <Plus className="h-4 w-4" />
+              Tambah Produk
+            </Button>
+          </form>
+        </Card>
+
+        {/* Wallets Management */}
+        <Card className="space-y-3">
+          <h2 className="flex items-center gap-1.5 text-sm font-bold text-[#176B61]">
+            <WalletIcon className="h-4 w-4" /> Kelola Wallet
+          </h2>
+          <div className="divide-y divide-[#EEF2F1]">
+            {wallets.map((w) => (
+              <div key={w.id} className="flex items-center justify-between py-2 text-xs">
+                <div>
+                  <p className="font-bold text-[#202B29]">{w.name}</p>
+                  <p className="text-[#5B6B68]">
+                    {w.type.toUpperCase()} · Saldo {formatIDR(w.current_balance)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void updateWallet(ownerId, w.id, { is_active: !w.is_active })}
+                >
+                  <Badge variant={w.is_active ? 'success' : 'neutral'}>
+                    {w.is_active ? 'Aktif' : 'Nonaktif'}
+                  </Badge>
+                </button>
+              </div>
+            ))}
+          </div>
+          <form onSubmit={handleAddWallet} className="space-y-2 border-t border-[#EEF2F1] pt-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <Input
+                placeholder="Nama wallet baru"
+                value={newWalletName}
+                onChange={(e) => setNewWalletName(e.target.value)}
+              />
+              <Select
+                value={newWalletType}
+                onChange={(e) => setNewWalletType(e.target.value as WalletType)}
+              >
+                <option value="cash">Kas Tunai</option>
+                <option value="bank">Rekening Bank</option>
+                <option value="ewallet">E-Wallet / QRIS</option>
+              </Select>
+              <CurrencyInput value={newWalletBalance} onChange={setNewWalletBalance} placeholder="Saldo awal" />
+            </div>
+            <Button type="submit" variant="secondary" size="sm">
+              <Plus className="h-4 w-4" />
+              Tambah Wallet Baru
+            </Button>
+          </form>
+        </Card>
+
+        {/* Expense Categories */}
+        <Card className="space-y-3">
+          <h2 className="text-sm font-bold text-[#176B61]">Kategori Pengeluaran</h2>
+          <div className="flex flex-wrap gap-1.5">
+            {categories.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => void toggleExpenseCategory(c.id, !c.is_active)}
+                className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                  c.is_active
+                    ? 'border-[#B9E2DC] bg-[#F2FBF9] text-[#176B61]'
+                    : 'border-[#E3EAE8] bg-[#F4F6F5] text-[#8E9E9B] line-through'
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+          <form onSubmit={handleAddCategory} className="flex gap-2">
+            <div className="flex-1">
+              <Input
+                placeholder="Tambah kategori biaya baru..."
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+              />
+            </div>
+            <Button type="submit" variant="secondary">
+              <Plus className="h-4 w-4" />
+              Tambah
+            </Button>
+          </form>
+        </Card>
+
+        {/* Backup Shortcut */}
+        <Card className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-bold text-[#202B29]">Backup & Sinkronisasi</p>
+            <p className="text-xs text-[#5B6B68]">
+              Backup terakhir: {settings?.last_backup_at ? formatDateTimeWIB(settings.last_backup_at) : 'Belum pernah'}
+            </p>
+          </div>
+          <Link to="/backup-sync">
+            <Button size="sm" variant="outline">
+              Buka
+            </Button>
+          </Link>
+        </Card>
+
+        {/* Security / Change Password */}
+        <Card className="space-y-3">
+          <form onSubmit={handleChangePassword} className="space-y-3">
+            <h2 className="flex items-center gap-1.5 text-sm font-bold text-[#202B29]">
+              <KeyRound className="h-4 w-4 text-[#176B61]" />
+              Keamanan Akun Pemilik ({session?.email})
+            </h2>
+            <Input
+              label="Kata Sandi Saat Ini"
+              type="password"
+              required
+              value={currentPw}
+              onChange={(e) => setCurrentPw(e.target.value)}
+            />
+            <Input
+              label="Kata Sandi Baru (Min. 8 karakter)"
+              type="password"
+              required
+              minLength={8}
+              value={newPw}
+              onChange={(e) => setNewPw(e.target.value)}
+            />
+            <Button type="submit" variant="outline" fullWidth>
+              Perbarui Kata Sandi
+            </Button>
+          </form>
+        </Card>
+
+        <Button variant="danger" fullWidth onClick={() => void signOut()}>
+          <LogOut className="h-4 w-4" />
+          Keluar dari DepotFlow
+        </Button>
+      </div>
+    </AppShell>
+  );
+};

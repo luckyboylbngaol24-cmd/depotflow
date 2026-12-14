@@ -1,0 +1,231 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { clearAllDepotTables, db } from '../data/dexieDb';
+import { toWibDateKey, wibDateInputToIso } from '../lib/date';
+import { createCustomer } from '../services/customerService';
+import { adjustInventory } from '../services/inventoryService';
+import { allocateAmountFIFO, collectDebtPayment } from '../services/receivableService';
+import { generateFullReport } from '../services/reportService';
+import { createSale, editSale, voidSale } from '../services/salesService';
+import { runInitialSetup } from '../services/setupService';
+import { recordCashReconciliation, verifyWalletLedgerIntegrity } from '../services/walletService';
+
+async function bootstrap() {
+  await clearAllDepotTables();
+  const sess = await runInitialSetup({
+    email: 'owner@depotflow.id',
+    password: 'Password123!',
+    businessName: 'Depot Integritas',
+    ownerName: 'Owner',
+    phone: '0811111111',
+    address: 'Jl. Uji No. 2',
+    defaultPrice: 5000,
+    initialCash: 100_000,
+    initialBank: 0,
+    initialEwallet: 0,
+    initialFilled: 50,
+    initialEmpty: 10,
+  });
+  const wallets = await db.wallets.where('owner_id').equals(sess.ownerId).toArray();
+  const product = (await db.products.where('owner_id').equals(sess.ownerId).first())!;
+  return {
+    ownerId: sess.ownerId,
+    cashWallet: wallets.find((w) => w.type === 'cash')!,
+    bankWallet: wallets.find((w) => w.type === 'bank')!,
+    product,
+  };
+}
+
+describe('DepotFlow — Data Integrity, Reversals & Validation Guards', () => {
+  beforeEach(async () => {
+    await clearAllDepotTables();
+  });
+
+  it('Void sale reverses wallet balance, voids receivable, restores inventory & keeps audit log', async () => {
+    const { ownerId, cashWallet, product } = await bootstrap();
+    const cust = await createCustomer(ownerId, { name: 'Pelanggan Void', phone: '08129999888' });
+    const today = toWibDateKey();
+
+    const { sale, receivable } = await createSale(ownerId, {
+      customer_id: cust.id,
+      transaction_date: wibDateInputToIso(today, '09:00'),
+      items: [{ product_id: product.id, product_name: product.name, quantity: 10, unit_price: 5000 }],
+      discount: 0,
+      payment_method: 'partial',
+      paid_amount: 30_000,
+      wallet_id: cashWallet.id,
+      due_date: today,
+      deduct_filled_stock: true,
+      empty_returned_count: 10,
+    });
+
+    await voidSale(ownerId, sale.id, 'Salah input pesanan pelanggan');
+
+    const voidedSale = (await db.sales.get(sale.id))!;
+    const voidedRec = (await db.receivables.get(receivable!.id))!;
+    const cashAfter = (await db.wallets.get(cashWallet.id))!;
+    const filledAfter = (await db.inventory.filter((i) => i.item_type === 'filled_gallon').first())!;
+    const emptyAfter = (await db.inventory.filter((i) => i.item_type === 'empty_gallon').first())!;
+    const report = await generateFullReport(ownerId, today, today);
+
+    expect(voidedSale.status).toBe('void');
+    expect(voidedSale.void_reason).toBe('Salah input pesanan pelanggan');
+    expect(voidedRec.status).toBe('void');
+    expect(voidedRec.outstanding_amount).toBe(0);
+    expect(cashAfter.current_balance).toBe(100_000);
+    expect(filledAfter.current_quantity).toBe(50);
+    expect(emptyAfter.current_quantity).toBe(10);
+    expect(report.summary.omzet).toBe(0);
+
+    const ledgerCheck = await verifyWalletLedgerIntegrity(cashWallet.id);
+    expect(ledgerCheck.matches).toBe(true);
+  });
+
+  it('Edit sale adjusts receivable and inventory delta accurately & rejects reducing total below paid amount', async () => {
+    const { ownerId, cashWallet, product } = await bootstrap();
+    const cust = await createCustomer(ownerId, { name: 'Pak Anton' });
+    const today = toWibDateKey();
+
+    const { sale, receivable } = await createSale(ownerId, {
+      customer_id: cust.id,
+      transaction_date: wibDateInputToIso(today, '10:00'),
+      items: [{ product_id: product.id, product_name: product.name, quantity: 10, unit_price: 5000 }],
+      discount: 0,
+      payment_method: 'partial',
+      paid_amount: 30_000,
+      wallet_id: cashWallet.id,
+      due_date: today,
+      deduct_filled_stock: true,
+    });
+
+    // Reject reducing total below already paid Rp30,000
+    await expect(
+      editSale(ownerId, sale.id, {
+        customer_id: cust.id,
+        transaction_date: wibDateInputToIso(today, '10:00'),
+        items: [{ product_id: product.id, product_name: product.name, quantity: 4, unit_price: 5000 }],
+        discount: 0,
+        due_date: today,
+        notes: 'Coba kecilkan',
+      }),
+    ).rejects.toThrow();
+
+    // Increase from 10 to 15 gallons -> total Rp75,000, outstanding Rp45,000, filled stock 50 - 15 = 35
+    await editSale(ownerId, sale.id, {
+      customer_id: cust.id,
+      transaction_date: wibDateInputToIso(today, '10:00'),
+      items: [{ product_id: product.id, product_name: product.name, quantity: 15, unit_price: 5000 }],
+      discount: 0,
+      due_date: today,
+      notes: 'Tambah 5 galon',
+    });
+
+    const updatedRec = (await db.receivables.get(receivable!.id))!;
+    const filledAfter = (await db.inventory.filter((i) => i.item_type === 'filled_gallon').first())!;
+    expect(updatedRec.total_amount).toBe(75_000);
+    expect(updatedRec.outstanding_amount).toBe(45_000);
+    expect(filledAfter.current_quantity).toBe(35);
+  });
+
+  it('Multi-invoice debt collection allocates FIFO across multiple invoices & rejects overpayment', async () => {
+    const { ownerId, bankWallet, product } = await bootstrap();
+    const cust = await createCustomer(ownerId, { name: 'Depot Mitra' });
+    const today = toWibDateKey();
+
+    const s1 = await createSale(ownerId, {
+      customer_id: cust.id,
+      transaction_date: wibDateInputToIso(today, '08:00'),
+      items: [{ product_id: product.id, product_name: product.name, quantity: 10, unit_price: 5000 }],
+      discount: 0,
+      payment_method: 'credit',
+      paid_amount: 0,
+      wallet_id: null,
+      due_date: '2026-12-10',
+    });
+
+    const s2 = await createSale(ownerId, {
+      customer_id: cust.id,
+      transaction_date: wibDateInputToIso(today, '09:00'),
+      items: [{ product_id: product.id, product_name: product.name, quantity: 10, unit_price: 5000 }],
+      discount: 0,
+      payment_method: 'credit',
+      paid_amount: 0,
+      wallet_id: null,
+      due_date: '2026-12-15',
+    });
+
+    // Reject overpayment above Rp100,000 total
+    await expect(
+      collectDebtPayment(ownerId, {
+        customer_id: cust.id,
+        wallet_id: bankWallet.id,
+        payment_method: 'bank_transfer',
+        payment_date: wibDateInputToIso(today, '11:00'),
+        amount: 60_000,
+        allocations: [{ receivable_id: s1.receivable!.id, amount: 60_000 }],
+      }),
+    ).rejects.toThrow();
+
+    // Pay Rp70,000 FIFO -> settles s1 (50,000) completely and s2 (20,000) partially
+    const allocs = allocateAmountFIFO([s1.receivable!, s2.receivable!], 70_000);
+    await collectDebtPayment(ownerId, {
+      customer_id: cust.id,
+      wallet_id: bankWallet.id,
+      payment_method: 'bank_transfer',
+      payment_date: wibDateInputToIso(today, '12:00'),
+      amount: 70_000,
+      allocations: allocs,
+    });
+
+    const r1 = (await db.receivables.get(s1.receivable!.id))!;
+    const r2 = (await db.receivables.get(s2.receivable!.id))!;
+    expect(r1.status).toBe('paid');
+    expect(r1.outstanding_amount).toBe(0);
+    expect(r2.status).toBe('partially_paid');
+    expect(r2.outstanding_amount).toBe(30_000);
+  });
+
+  it('Enforces validation guards (anonymous credit, negative stock, cash reconciliation adjustment)', async () => {
+    const { ownerId, cashWallet, product } = await bootstrap();
+    const today = toWibDateKey();
+
+    // Anonymous walk-in credit must fail
+    await expect(
+      createSale(ownerId, {
+        customer_id: null,
+        transaction_date: wibDateInputToIso(today, '10:00'),
+        items: [{ product_id: product.id, product_name: product.name, quantity: 2, unit_price: 5000 }],
+        discount: 0,
+        payment_method: 'credit',
+        paid_amount: 0,
+        wallet_id: null,
+        due_date: today,
+      }),
+    ).rejects.toThrow();
+
+    // Negative stock adjustment must fail
+    const filledInv = (await db.inventory.filter((i) => i.item_type === 'filled_gallon').first())!;
+    await expect(
+      adjustInventory(ownerId, {
+        inventory_id: filledInv.id,
+        movement_type: 'loss',
+        quantity: 999,
+        notes: 'Uji stok negatif',
+      }),
+    ).rejects.toThrow();
+
+    // Cash reconciliation with adjustment preserves ledger consistency
+    const rec = await recordCashReconciliation(ownerId, {
+      wallet_id: cashWallet.id,
+      actual_balance: 95_000,
+      notes: 'Uang kembalian kurang Rp5.000',
+      checked_at: wibDateInputToIso(today, '20:00'),
+      apply_adjustment: true,
+    });
+    expect(rec.difference).toBe(-5_000);
+    const updatedCash = (await db.wallets.get(cashWallet.id))!;
+    expect(updatedCash.current_balance).toBe(95_000);
+    const check = await verifyWalletLedgerIntegrity(cashWallet.id);
+    expect(check.matches).toBe(true);
+  });
+});

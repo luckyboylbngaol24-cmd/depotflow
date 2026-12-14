@@ -1,0 +1,21 @@
+project_id = "depotflow"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[auth]
+enabled = true
+enable_signup = false
+
+[functions.setup-owner]
+verify_jwt = false
+
+[functions.daily-reminders]
+verify_jwt = false
+
+[functions.send-test-push]
+verify_jwt = true
