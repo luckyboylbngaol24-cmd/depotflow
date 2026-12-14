@@ -117,9 +117,17 @@ export async function generateFullReport(
     endDate,
   });
 
+  const endKey = endDate || toWibDateKey();
+  const startMs = Date.parse(`${startDate || endKey}T00:00:00Z`);
+  const endMs = Date.parse(`${endKey}T00:00:00Z`);
+  const spanDays =
+    Number.isFinite(startMs) && Number.isFinite(endMs)
+      ? Math.max(7, Math.min(31, Math.round((endMs - startMs) / 86_400_000) + 1))
+      : 7;
+
   const dailySeries = buildDailyChartSeries({
-    days: 7,
-    endDateKey: endDate || toWibDateKey(),
+    days: spanDays,
+    endDateKey: endKey,
     sales,
     saleItems,
     payments,

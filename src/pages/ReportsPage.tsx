@@ -1,27 +1,37 @@
 import { Download, FileSpreadsheet, FileText, Info } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ExpenseDonutChart,
+  IncomeExpenseChart,
+  Sales7DayChart,
+  TopCustomersChart,
+  WalletShareChart,
+} from '../components/charts/SalesCharts';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { DateRangeFilter } from '../components/ui/DateRangeFilter';
 import type { DateRangeFilterState } from '../domain/types';
 import { useAuth } from '../hooks/useAuth';
-import { useProfile } from '../hooks/useDepotData';
+import { useAppSettings, useProfile } from '../hooks/useDepotData';
 import { useToast } from '../hooks/useToast';
 import { cn } from '../lib/cn';
 import { formatDateDDMMYYYY, getPresetDateRange } from '../lib/date';
-import { formatIDR } from '../lib/format';
+import { formatIDR, formatNumber } from '../lib/format';
 import { AppShell } from '../layouts/AppShell';
 import { exportReportToCSV, exportReportToExcel, exportReportToPDF } from '../services/exportService';
 import { generateFullReport, type FullReportData } from '../services/reportService';
 
-type ReportTab = 'summary' | 'customers' | 'receivables' | 'wallets' | 'expenses' | 'inventory';
+type ReportTab = 'summary' | 'expenses' | 'wallets' | 'customers' | 'receivables' | 'inventory';
 
 export const ReportsPage: React.FC = () => {
   const { session } = useAuth();
   const { showToast } = useToast();
   const ownerId = session?.ownerId ?? '';
   const profile = useProfile(ownerId);
+  const settings = useAppSettings(ownerId);
+
+  const stockModeEnabled = Boolean(settings?.auto_deduct_filled || settings?.auto_add_empty_on_return);
 
   const [range, setRange] = useState<DateRangeFilterState>({
     preset: 'month',
@@ -35,7 +45,46 @@ export const ReportsPage: React.FC = () => {
     void generateFullReport(ownerId, range.startDate, range.endDate).then(setReport);
   }, [ownerId, range]);
 
+  useEffect(() => {
+    if (!stockModeEnabled && tab === 'inventory') {
+      setTab('summary');
+    }
+  }, [stockModeEnabled, tab]);
+
   const depotName = profile?.business_name || 'DepotFlow';
+
+  const tabs = useMemo(() => {
+    const base: Array<{ id: ReportTab; label: string }> = [
+      { id: 'summary', label: 'Ringkasan' },
+      { id: 'expenses', label: 'Pengeluaran' },
+      { id: 'wallets', label: 'Wallet' },
+      { id: 'customers', label: 'Pelanggan' },
+      { id: 'receivables', label: 'Piutang' },
+    ];
+    if (stockModeEnabled) base.push({ id: 'inventory', label: 'Stok Galon' });
+    return base;
+  }, [stockModeEnabled]);
+
+  const operationalExpensePieData = useMemo(() => {
+    if (!report) return [];
+    const opCats = report.expenseCategoryRows.filter((c) => c.kind === 'operational');
+    const source = opCats.length > 0 ? opCats : report.expenseCategoryRows;
+    return source.map((c) => ({ name: c.categoryName, value: c.totalAmount, count: c.count }));
+  }, [report]);
+
+  const allExpensePieData = useMemo(() => {
+    if (!report) return [];
+    return report.expenseCategoryRows.map((c) => ({
+      name: c.categoryName,
+      value: c.totalAmount,
+      count: c.count,
+    }));
+  }, [report]);
+
+  const allExpenseTotal = useMemo(
+    () => (report ? report.expenseCategoryRows.reduce((s, c) => s + c.totalAmount, 0) : 0),
+    [report],
+  );
 
   return (
     <AppShell
@@ -86,14 +135,7 @@ export const ReportsPage: React.FC = () => {
 
         {/* Sub-Report Tabs */}
         <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-          {[
-            { id: 'summary' as const, label: 'Ringkasan' },
-            { id: 'customers' as const, label: 'Pelanggan' },
-            { id: 'receivables' as const, label: 'Piutang' },
-            { id: 'wallets' as const, label: 'Wallet' },
-            { id: 'expenses' as const, label: 'Pengeluaran' },
-            { id: 'inventory' as const, label: 'Stok Galon' },
-          ].map((t) => (
+          {tabs.map((t) => (
             <button
               key={t.id}
               type="button"
@@ -112,6 +154,101 @@ export const ReportsPage: React.FC = () => {
 
         {report && tab === 'summary' && (
           <div className="space-y-4">
+            {/* 2x2 Visual KPI Grid */}
+            <div className="grid grid-cols-2 gap-3">
+              <Card className="p-4">
+                <p className="text-[11.5px] font-semibold text-slate-500 dark:text-[#98989D]">Omzet</p>
+                <p className="tabular-nums mt-1 text-lg font-extrabold text-indigo-600 dark:text-indigo-400">
+                  {formatIDR(report.summary.omzet)}
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#8E8E93]">
+                  {formatNumber(report.summary.totalGalonTerjual)} galon diisi
+                </p>
+              </Card>
+              <Card className="p-4">
+                <p className="text-[11.5px] font-semibold text-slate-500 dark:text-[#98989D]">Uang Masuk</p>
+                <p className="tabular-nums mt-1 text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                  {formatIDR(report.summary.uangMasuk)}
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#8E8E93]">
+                  {report.summary.omzet > 0
+                    ? `${Math.min(999, Math.round((report.summary.uangMasuk / report.summary.omzet) * 100))}% dr omzet`
+                    : '0% dr omzet'}
+                </p>
+              </Card>
+              <Card className="p-4">
+                <p className="text-[11.5px] font-semibold text-slate-500 dark:text-[#98989D]">Pengeluaran Op.</p>
+                <p className="tabular-nums mt-1 text-lg font-extrabold text-rose-600 dark:text-rose-400">
+                  {formatIDR(report.summary.pengeluaranOperasional)}
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#8E8E93]">
+                  {report.summary.omzet > 0
+                    ? `${Math.round((report.summary.pengeluaranOperasional / report.summary.omzet) * 100)}% dr omzet`
+                    : '0% dr omzet'}
+                </p>
+              </Card>
+              <Card className="p-4">
+                <p className="text-[11.5px] font-semibold text-slate-500 dark:text-[#98989D]">Estimasi Laba</p>
+                <p
+                  className={cn(
+                    'tabular-nums mt-1 text-lg font-extrabold',
+                    report.summary.estimasiLaba >= 0
+                      ? 'text-indigo-600 dark:text-indigo-400'
+                      : 'text-rose-600 dark:text-rose-400',
+                  )}
+                >
+                  {formatIDR(report.summary.estimasiLaba)}
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#8E8E93]">
+                  {report.summary.hasCogsConfigured ? 'Termasuk HPP' : 'Sebelum HPP'}
+                </p>
+              </Card>
+            </div>
+
+            {/* Trend Omzet Penjualan */}
+            <Card>
+              <div className="mb-3">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Tren Omzet Penjualan</h2>
+                <p className="text-xs text-slate-500 dark:text-[#98989D]">
+                  {report.dailySeries.length} hari terakhir · {formatNumber(report.summary.totalGalonTerjual)} galon
+                </p>
+              </div>
+              <Sales7DayChart data={report.dailySeries} />
+            </Card>
+
+            {/* Arus Kas: Uang Masuk vs Pengeluaran */}
+            <Card>
+              <div className="mb-3 flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Uang Masuk vs Pengeluaran</h2>
+                  <p className="text-xs text-slate-500 dark:text-[#98989D]">Arus kas harian (non-transfer)</p>
+                </div>
+                <div className="flex items-center gap-2.5 text-[11px] font-semibold text-slate-600 dark:text-[#AEAEB2]">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                    Masuk
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-full bg-rose-600 dark:bg-rose-400" />
+                    Keluar
+                  </span>
+                </div>
+              </div>
+              <IncomeExpenseChart data={report.dailySeries} />
+            </Card>
+
+            {/* Komposisi Pengeluaran */}
+            <Card>
+              <div className="mb-2 flex items-center justify-between">
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Komposisi Pengeluaran</h2>
+                  <p className="text-xs text-slate-500 dark:text-[#98989D]">Rincian kategori biaya periode ini</p>
+                </div>
+              </div>
+              <ExpenseDonutChart data={operationalExpensePieData} />
+            </Card>
+
+            {/* Full Financial Summary Table */}
             <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
               <div className="px-4 py-3">
                 <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Rekapitulasi Keuangan</h2>
@@ -156,25 +293,128 @@ export const ReportsPage: React.FC = () => {
           </div>
         )}
 
-        {report && tab === 'customers' && (
-          <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
-            <div className="px-4 py-3">
-              <h2 className="text-sm font-bold">Laporan Pelanggan ({report.customerRows.length})</h2>
-            </div>
-            {report.customerRows.map((c) => (
-              <div key={c.customerId} className="flex items-center justify-between px-4 py-3 text-xs">
-                <div>
-                  <p className="font-bold text-slate-900 dark:text-[#F5F5F7]">{c.name}</p>
-                  <p className="text-slate-500 dark:text-[#98989D]">
-                    {c.transactions} transaksi · Beli {formatIDR(c.totalPurchases)} · Bayar {formatIDR(c.totalPayments)}
-                  </p>
-                </div>
-                <span className={`tabular-nums font-bold ${c.outstandingDebt > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                  {c.outstandingDebt > 0 ? formatIDR(c.outstandingDebt) : 'Lunas'}
-                </span>
+        {report && tab === 'expenses' && (
+          <div className="space-y-4">
+            <Card>
+              <div className="mb-2">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Grafik Pengeluaran per Kategori</h2>
+                <p className="text-xs text-slate-500 dark:text-[#98989D]">Proporsi biaya usaha pada periode dipilih</p>
               </div>
-            ))}
-          </Card>
+              <ExpenseDonutChart data={allExpensePieData} />
+            </Card>
+
+            <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
+              <div className="px-4 py-3">
+                <h2 className="text-sm font-bold">Rincian Pengeluaran per Kategori</h2>
+              </div>
+              {report.expenseCategoryRows.length === 0 ? (
+                <p className="px-4 py-6 text-center text-xs text-slate-500 dark:text-[#98989D]">Tidak ada pengeluaran pada periode ini.</p>
+              ) : (
+                report.expenseCategoryRows.map((c) => {
+                  const pct = allExpenseTotal > 0 ? Math.round((c.totalAmount / allExpenseTotal) * 100) : 0;
+                  return (
+                    <div key={c.categoryId} className="space-y-2 px-4 py-3 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <p className="font-bold text-slate-900 dark:text-[#F5F5F7]">{c.categoryName}</p>
+                          <p className="text-slate-500 dark:text-[#98989D]">
+                            {c.count} transaksi ·{' '}
+                            {c.kind === 'operational' ? 'Biaya Operasional' : c.kind === 'equity' ? 'Prive' : 'Pinjaman'}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <span className="tabular-nums font-extrabold text-rose-600 dark:text-rose-400">
+                            {formatIDR(c.totalAmount)}
+                          </span>
+                          <p className="tabular-nums text-[11px] font-semibold text-slate-500 dark:text-[#98989D]">{pct}%</p>
+                        </div>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+                        <div
+                          className="h-full rounded-full bg-rose-500/80 dark:bg-rose-400/80"
+                          style={{ width: `${Math.max(2, pct)}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </Card>
+          </div>
+        )}
+
+        {report && tab === 'wallets' && (
+          <div className="space-y-4">
+            <Card>
+              <div className="mb-3">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Distribusi Saldo Wallet</h2>
+                <p className="text-xs text-slate-500 dark:text-[#98989D]">Porsi saldo kas, bank, dan e-wallet</p>
+              </div>
+              <WalletShareChart
+                data={report.walletRows.map((w) => ({
+                  name: w.wallet.name,
+                  balance: w.wallet.current_balance,
+                }))}
+              />
+            </Card>
+
+            <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
+              <div className="px-4 py-3">
+                <h2 className="text-sm font-bold">Rekonsiliasi Laporan Wallet</h2>
+              </div>
+              {report.walletRows.map((w) => (
+                <div key={w.wallet.id} className="flex items-center justify-between px-4 py-3 text-xs">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-slate-900 dark:text-[#F5F5F7]">{w.wallet.name}</span>
+                      <Badge variant={w.ledgerMatches ? 'success' : 'danger'}>
+                        {w.ledgerMatches ? 'Ledger Cocok' : 'Perlu Cek'}
+                      </Badge>
+                    </div>
+                    <p className="mt-0.5 text-slate-500 dark:text-[#98989D]">
+                      Masuk: {formatIDR(w.totalIn)} · Keluar: {formatIDR(w.totalOut)}
+                    </p>
+                  </div>
+                  <span className="tabular-nums text-sm font-extrabold text-indigo-600 dark:text-indigo-400">
+                    {formatIDR(w.wallet.current_balance)}
+                  </span>
+                </div>
+              ))}
+            </Card>
+          </div>
+        )}
+
+        {report && tab === 'customers' && (
+          <div className="space-y-4">
+            {report.customerRows.some((c) => c.totalPurchases > 0) && (
+              <Card>
+                <div className="mb-3">
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Pelanggan Teratas</h2>
+                  <p className="text-xs text-slate-500 dark:text-[#98989D]">Berdasarkan total pembelian</p>
+                </div>
+                <TopCustomersChart data={report.customerRows} />
+              </Card>
+            )}
+
+            <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
+              <div className="px-4 py-3">
+                <h2 className="text-sm font-bold">Laporan Pelanggan ({report.customerRows.length})</h2>
+              </div>
+              {report.customerRows.map((c) => (
+                <div key={c.customerId} className="flex items-center justify-between px-4 py-3 text-xs">
+                  <div>
+                    <p className="font-bold text-slate-900 dark:text-[#F5F5F7]">{c.name}</p>
+                    <p className="text-slate-500 dark:text-[#98989D]">
+                      {c.transactions} transaksi · Beli {formatIDR(c.totalPurchases)} · Bayar {formatIDR(c.totalPayments)}
+                    </p>
+                  </div>
+                  <span className={`tabular-nums font-bold ${c.outstandingDebt > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                    {c.outstandingDebt > 0 ? formatIDR(c.outstandingDebt) : 'Lunas'}
+                  </span>
+                </div>
+              ))}
+            </Card>
+          </div>
         )}
 
         {report && tab === 'receivables' && (
@@ -201,57 +441,7 @@ export const ReportsPage: React.FC = () => {
           </Card>
         )}
 
-        {report && tab === 'wallets' && (
-          <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
-            <div className="px-4 py-3">
-              <h2 className="text-sm font-bold">Rekonsiliasi Laporan Wallet</h2>
-            </div>
-            {report.walletRows.map((w) => (
-              <div key={w.wallet.id} className="flex items-center justify-between px-4 py-3 text-xs">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-900 dark:text-[#F5F5F7]">{w.wallet.name}</span>
-                    <Badge variant={w.ledgerMatches ? 'success' : 'danger'}>
-                      {w.ledgerMatches ? 'Ledger Cocok' : 'Perlu Cek'}
-                    </Badge>
-                  </div>
-                  <p className="mt-0.5 text-slate-500 dark:text-[#98989D]">
-                    Masuk: {formatIDR(w.totalIn)} · Keluar: {formatIDR(w.totalOut)}
-                  </p>
-                </div>
-                <span className="tabular-nums text-sm font-extrabold text-indigo-600 dark:text-indigo-400">
-                  {formatIDR(w.wallet.current_balance)}
-                </span>
-              </div>
-            ))}
-          </Card>
-        )}
-
-        {report && tab === 'expenses' && (
-          <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
-            <div className="px-4 py-3">
-              <h2 className="text-sm font-bold">Pengeluaran per Kategori</h2>
-            </div>
-            {report.expenseCategoryRows.length === 0 ? (
-              <p className="px-4 py-6 text-center text-xs text-slate-500 dark:text-[#98989D]">Tidak ada pengeluaran pada periode ini.</p>
-            ) : (
-              report.expenseCategoryRows.map((c) => (
-                <div key={c.categoryId} className="flex items-center justify-between px-4 py-3 text-xs">
-                  <div>
-                    <p className="font-bold text-slate-900 dark:text-[#F5F5F7]">{c.categoryName}</p>
-                    <p className="text-slate-500 dark:text-[#98989D]">
-                      {c.count} transaksi ·{' '}
-                      {c.kind === 'operational' ? 'Biaya Operasional' : c.kind === 'equity' ? 'Prive' : 'Pinjaman'}
-                    </p>
-                  </div>
-                  <span className="tabular-nums font-extrabold text-rose-600 dark:text-rose-400">{formatIDR(c.totalAmount)}</span>
-                </div>
-              ))
-            )}
-          </Card>
-        )}
-
-        {report && tab === 'inventory' && (
+        {report && tab === 'inventory' && stockModeEnabled && (
           <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
             <div className="px-4 py-3">
               <h2 className="text-sm font-bold">Laporan Stok Galon</h2>
