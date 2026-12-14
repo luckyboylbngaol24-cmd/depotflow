@@ -67,7 +67,7 @@ export const ReportsPage: React.FC = () => {
                 showToast('File PDF berhasil diunduh');
               }}
             >
-              <FileText className="h-4 w-4 text-[#C83A3A]" />
+              <FileText className="h-4 w-4 text-rose-600 dark:text-rose-400" />
               PDF
             </Button>
             <Button
@@ -101,8 +101,8 @@ export const ReportsPage: React.FC = () => {
               className={cn(
                 'min-h-[38px] shrink-0 rounded-full px-3.5 text-xs font-semibold',
                 tab === t.id
-                  ? 'bg-[#176B61] text-white'
-                  : 'border border-[#DCE6E3] bg-white text-[#4E5E5B]',
+                  ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E]'
+                  : 'border border-black/[0.08] dark:border-white/[0.12] bg-white text-slate-600 dark:bg-[#2C2C2E] dark:text-[#AEAEB2]',
               )}
             >
               {t.label}
@@ -112,16 +112,16 @@ export const ReportsPage: React.FC = () => {
 
         {report && tab === 'summary' && (
           <div className="space-y-4">
-            <Card className="divide-y divide-[#EEF2F1] p-0">
+            <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
               <div className="px-4 py-3">
-                <h2 className="text-sm font-bold text-[#202B29]">Rekapitulasi Keuangan</h2>
+                <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Rekapitulasi Keuangan</h2>
               </div>
               {[
                 { label: 'Total Omzet (Penjualan Valid)', val: formatIDR(report.summary.omzet), bold: true },
-                { label: 'Uang Diterima (Tunai/DP + Pelunasan)', val: formatIDR(report.summary.uangMasuk), tone: 'text-[#168A5B]' },
+                { label: 'Uang Diterima (Tunai/DP + Pelunasan)', val: formatIDR(report.summary.uangMasuk), tone: 'text-emerald-600 dark:text-emerald-400' },
                 { label: 'Piutang Baru Timbul Periode Ini', val: formatIDR(report.summary.piutangBaru) },
                 { label: 'Pelunasan Piutang Periode Ini', val: formatIDR(report.summary.pelunasanPiutang) },
-                { label: 'Total Piutang Aktif Saat Ini', val: formatIDR(report.summary.totalPiutangSaatIni), tone: 'text-[#C83A3A]' },
+                { label: 'Total Piutang Aktif Saat Ini', val: formatIDR(report.summary.totalPiutangSaatIni), tone: 'text-rose-600 dark:text-rose-400' },
                 { label: 'Pengeluaran Operasional', val: formatIDR(report.summary.pengeluaranOperasional) },
                 { label: 'Prive / Pengambilan Pribadi (Non-Biaya)', val: formatIDR(report.summary.pengeluaranPrive) },
                 { label: 'Tambahan Modal (Non-Omzet)', val: formatIDR(report.summary.modalMasuk) },
@@ -129,24 +129,24 @@ export const ReportsPage: React.FC = () => {
                 { label: 'Total Saldo Seluruh Wallet', val: formatIDR(report.summary.totalSaldoWallet), bold: true },
               ].map((row) => (
                 <div key={row.label} className="flex items-center justify-between px-4 py-3 text-sm">
-                  <span className="text-[#4E5E5B]">{row.label}</span>
-                  <span className={cn('tabular-nums font-bold', row.bold && 'text-[#176B61]', row.tone)}>
+                  <span className="text-slate-600 dark:text-[#AEAEB2]">{row.label}</span>
+                  <span className={cn('tabular-nums font-bold', row.bold && 'text-teal-600 dark:text-teal-400', row.tone)}>
                     {row.val}
                   </span>
                 </div>
               ))}
             </Card>
 
-            <Card className="space-y-2 border-[#CBE6E0] bg-[#F2FBF9]">
+            <Card className="space-y-2 border-teal-500/20 dark:border-teal-400/20 bg-teal-500/10 dark:bg-teal-400/12">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-[#176B61]">
+                <span className="text-sm font-bold text-teal-600 dark:text-teal-400">
                   {report.summary.hasCogsConfigured ? 'Estimasi Laba Operasional' : 'Estimasi Laba (Belum Termasuk HPP)'}
                 </span>
-                <span className="tabular-nums text-xl font-extrabold text-[#176B61]">
+                <span className="tabular-nums text-xl font-extrabold text-teal-600 dark:text-teal-400">
                   {formatIDR(report.summary.estimasiLaba)}
                 </span>
               </div>
-              <p className="flex items-start gap-2 text-xs leading-relaxed text-[#3E5854]">
+              <p className="flex items-start gap-2 text-xs leading-relaxed text-teal-800 dark:text-teal-200">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
                   {report.summary.profitDisclaimer} Pelunasan utang, modal masuk, transfer antar-wallet, dan prive tidak mendistorsi omzet atau biaya operasional.
@@ -157,19 +157,19 @@ export const ReportsPage: React.FC = () => {
         )}
 
         {report && tab === 'customers' && (
-          <Card className="divide-y divide-[#EEF2F1] p-0">
+          <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
             <div className="px-4 py-3">
               <h2 className="text-sm font-bold">Laporan Pelanggan ({report.customerRows.length})</h2>
             </div>
             {report.customerRows.map((c) => (
               <div key={c.customerId} className="flex items-center justify-between px-4 py-3 text-xs">
                 <div>
-                  <p className="font-bold text-[#202B29]">{c.name}</p>
-                  <p className="text-[#5B6B68]">
+                  <p className="font-bold text-slate-900 dark:text-[#F5F5F7]">{c.name}</p>
+                  <p className="text-slate-500 dark:text-[#98989D]">
                     {c.transactions} transaksi · Beli {formatIDR(c.totalPurchases)} · Bayar {formatIDR(c.totalPayments)}
                   </p>
                 </div>
-                <span className={`tabular-nums font-bold ${c.outstandingDebt > 0 ? 'text-[#C83A3A]' : 'text-[#168A5B]'}`}>
+                <span className={`tabular-nums font-bold ${c.outstandingDebt > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                   {c.outstandingDebt > 0 ? formatIDR(c.outstandingDebt) : 'Lunas'}
                 </span>
               </div>
@@ -178,22 +178,22 @@ export const ReportsPage: React.FC = () => {
         )}
 
         {report && tab === 'receivables' && (
-          <Card className="divide-y divide-[#EEF2F1] p-0">
+          <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
             <div className="px-4 py-3">
               <h2 className="text-sm font-bold">Laporan Piutang ({report.receivableRows.length})</h2>
             </div>
             {report.receivableRows.map((r) => (
               <div key={r.receivableId} className="flex items-center justify-between px-4 py-3 text-xs">
                 <div>
-                  <p className="font-bold text-[#202B29]">
+                  <p className="font-bold text-slate-900 dark:text-[#F5F5F7]">
                     {r.customerName} ({r.invoiceNumber})
                   </p>
-                  <p className="text-[#5B6B68]">
+                  <p className="text-slate-500 dark:text-[#98989D]">
                     Jatuh tempo: {r.dueDate} · Terbayar {formatIDR(r.paidAmount)} / {formatIDR(r.totalAmount)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="tabular-nums font-bold text-[#C83A3A]">{formatIDR(r.outstandingAmount)}</p>
+                  <p className="tabular-nums font-bold text-rose-600 dark:text-rose-400">{formatIDR(r.outstandingAmount)}</p>
                   <Badge variant={r.outstandingAmount === 0 ? 'success' : 'warning'}>{r.statusLabel}</Badge>
                 </div>
               </div>
@@ -202,7 +202,7 @@ export const ReportsPage: React.FC = () => {
         )}
 
         {report && tab === 'wallets' && (
-          <Card className="divide-y divide-[#EEF2F1] p-0">
+          <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
             <div className="px-4 py-3">
               <h2 className="text-sm font-bold">Rekonsiliasi Laporan Wallet</h2>
             </div>
@@ -210,16 +210,16 @@ export const ReportsPage: React.FC = () => {
               <div key={w.wallet.id} className="flex items-center justify-between px-4 py-3 text-xs">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-[#202B29]">{w.wallet.name}</span>
+                    <span className="font-bold text-slate-900 dark:text-[#F5F5F7]">{w.wallet.name}</span>
                     <Badge variant={w.ledgerMatches ? 'success' : 'danger'}>
                       {w.ledgerMatches ? 'Ledger Cocok' : 'Perlu Cek'}
                     </Badge>
                   </div>
-                  <p className="mt-0.5 text-[#5B6B68]">
+                  <p className="mt-0.5 text-slate-500 dark:text-[#98989D]">
                     Masuk: {formatIDR(w.totalIn)} · Keluar: {formatIDR(w.totalOut)}
                   </p>
                 </div>
-                <span className="tabular-nums text-sm font-extrabold text-[#176B61]">
+                <span className="tabular-nums text-sm font-extrabold text-teal-600 dark:text-teal-400">
                   {formatIDR(w.wallet.current_balance)}
                 </span>
               </div>
@@ -228,23 +228,23 @@ export const ReportsPage: React.FC = () => {
         )}
 
         {report && tab === 'expenses' && (
-          <Card className="divide-y divide-[#EEF2F1] p-0">
+          <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
             <div className="px-4 py-3">
               <h2 className="text-sm font-bold">Pengeluaran per Kategori</h2>
             </div>
             {report.expenseCategoryRows.length === 0 ? (
-              <p className="px-4 py-6 text-center text-xs text-[#5B6B68]">Tidak ada pengeluaran pada periode ini.</p>
+              <p className="px-4 py-6 text-center text-xs text-slate-500 dark:text-[#98989D]">Tidak ada pengeluaran pada periode ini.</p>
             ) : (
               report.expenseCategoryRows.map((c) => (
                 <div key={c.categoryId} className="flex items-center justify-between px-4 py-3 text-xs">
                   <div>
-                    <p className="font-bold text-[#202B29]">{c.categoryName}</p>
-                    <p className="text-[#5B6B68]">
+                    <p className="font-bold text-slate-900 dark:text-[#F5F5F7]">{c.categoryName}</p>
+                    <p className="text-slate-500 dark:text-[#98989D]">
                       {c.count} transaksi ·{' '}
                       {c.kind === 'operational' ? 'Biaya Operasional' : c.kind === 'equity' ? 'Prive' : 'Pinjaman'}
                     </p>
                   </div>
-                  <span className="tabular-nums font-extrabold text-[#C83A3A]">{formatIDR(c.totalAmount)}</span>
+                  <span className="tabular-nums font-extrabold text-rose-600 dark:text-rose-400">{formatIDR(c.totalAmount)}</span>
                 </div>
               ))
             )}
@@ -252,19 +252,19 @@ export const ReportsPage: React.FC = () => {
         )}
 
         {report && tab === 'inventory' && (
-          <Card className="divide-y divide-[#EEF2F1] p-0">
+          <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
             <div className="px-4 py-3">
               <h2 className="text-sm font-bold">Laporan Stok Galon</h2>
             </div>
             {report.inventoryRows.map((i) => (
               <div key={i.item.id} className="flex items-center justify-between px-4 py-3 text-xs">
                 <div>
-                  <p className="font-bold text-[#202B29]">{i.label}</p>
-                  <p className="text-[#5B6B68]">
+                  <p className="font-bold text-slate-900 dark:text-[#F5F5F7]">{i.label}</p>
+                  <p className="text-slate-500 dark:text-[#98989D]">
                     Awal: {i.item.initial_quantity} · Masuk: +{i.totalIn} · Keluar: -{i.totalOut}
                   </p>
                 </div>
-                <span className="tabular-nums text-base font-extrabold text-[#176B61]">
+                <span className="tabular-nums text-base font-extrabold text-teal-600 dark:text-teal-400">
                   {i.item.current_quantity} galon
                 </span>
               </div>

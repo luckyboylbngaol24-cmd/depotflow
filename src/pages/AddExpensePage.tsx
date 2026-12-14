@@ -84,7 +84,7 @@ export const AddExpensePage: React.FC = () => {
     <AppShell title="Catat Pengeluaran / Prive" subtitle="Mengurangi saldo wallet otomatis" showBack backTo="/wallets">
       <div className="space-y-4">
         {selectedCategory && selectedCategory.kind !== 'operational' && (
-          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-500/25 dark:border-amber-400/25 bg-amber-500/12 dark:bg-amber-400/15 p-3.5 text-xs text-amber-800 dark:text-amber-200">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               Kategori <strong>{selectedCategory.name}</strong> dicatat sebagai{' '}
@@ -154,8 +154,8 @@ export const AddExpensePage: React.FC = () => {
             />
 
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-[#3C4B48]">Foto Nota (Opsional)</label>
-              <label className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#B7CBC7] bg-[#F7FBFA] px-4 py-2.5 text-xs font-semibold text-[#176B61]">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5EA]">Foto Nota (Opsional)</label>
+              <label className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-black/[0.12] dark:border-white/[0.15] bg-teal-500/10 dark:bg-teal-400/12 px-4 py-2.5 text-xs font-semibold text-teal-600 dark:text-teal-400">
                 <Camera className="h-4 w-4" />
                 {receiptDataUrl ? 'Ganti Foto Nota' : 'Ambil / Pilih Foto Nota'}
                 <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
@@ -164,7 +164,7 @@ export const AddExpensePage: React.FC = () => {
                 <img
                   src={receiptDataUrl}
                   alt="Preview nota pengeluaran"
-                  className="max-h-48 w-full rounded-xl border border-[#E3EAE8] object-contain"
+                  className="max-h-48 w-full rounded-xl border border-black/[0.06] dark:border-white/[0.08] object-contain"
                 />
               )}
             </div>

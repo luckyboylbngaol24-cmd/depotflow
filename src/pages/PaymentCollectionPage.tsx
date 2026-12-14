@@ -134,7 +134,7 @@ export const PaymentCollectionPage: React.FC = () => {
   return (
     <AppShell title="Pembayaran Piutang" subtitle="Catat pelunasan satu atau beberapa tagihan" showBack>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex items-start gap-2.5 rounded-2xl border border-[#CBE6E0] bg-[#F2FBF9] p-3.5 text-xs leading-relaxed text-[#176B61]">
+        <div className="flex items-start gap-2.5 rounded-2xl border border-teal-500/20 dark:border-teal-400/20 bg-teal-500/10 dark:bg-teal-400/12 p-3.5 text-xs leading-relaxed text-teal-600 dark:text-teal-400">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
             Pelunasan piutang <strong>menambah saldo wallet</strong> dan <strong>mengurangi piutang</strong>, tanpa menghitung ulang omzet penjualan.
@@ -162,9 +162,9 @@ export const PaymentCollectionPage: React.FC = () => {
           </Select>
 
           {customerId && (
-            <div className="flex items-center justify-between rounded-xl bg-[#F4F8F7] px-3.5 py-2.5 text-xs">
-              <span className="font-medium text-[#5B6B68]">Total Piutang Pelanggan</span>
-              <span className="tabular-nums text-base font-extrabold text-[#C83A3A]">
+            <div className="flex items-center justify-between rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3.5 py-2.5 text-xs">
+              <span className="font-medium text-slate-500 dark:text-[#98989D]">Total Piutang Pelanggan</span>
+              <span className="tabular-nums text-base font-extrabold text-rose-600 dark:text-rose-400">
                 {formatIDR(totalOpenDebt)}
               </span>
             </div>
@@ -184,8 +184,8 @@ export const PaymentCollectionPage: React.FC = () => {
                 onClick={() => setPaymentMethod(m.id)}
                 className={`min-h-[42px] rounded-xl border px-2 text-xs font-bold ${
                   paymentMethod === m.id
-                    ? 'border-[#176B61] bg-[#DDF2ED] text-[#176B61]'
-                    : 'border-[#DCE6E3] bg-white text-[#4E5E5B]'
+                    ? 'border-teal-600 dark:border-teal-400 bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300'
+                    : 'border-black/[0.08] dark:border-white/[0.12] bg-white text-slate-600 dark:bg-[#2C2C2E] dark:text-[#AEAEB2]'
                 }`}
               >
                 {m.label}
@@ -218,15 +218,15 @@ export const PaymentCollectionPage: React.FC = () => {
         {customerId && openReceivables.length > 0 && (
           <Card className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[#202B29]">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
                 Alokasi ke Tagihan ({openReceivables.length})
               </h2>
-              <div className="flex rounded-xl border border-[#DCE6E3] p-0.5 text-xs font-semibold">
+              <div className="flex rounded-xl border border-black/[0.08] dark:border-white/[0.12] p-0.5 text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => setAllocMode('auto')}
                   className={`rounded-lg px-2.5 py-1 ${
-                    allocMode === 'auto' ? 'bg-[#176B61] text-white' : 'text-[#5B6B68]'
+                    allocMode === 'auto' ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E]' : 'text-slate-500 dark:text-[#98989D]'
                   }`}
                 >
                   Otomatis (FIFO)
@@ -235,7 +235,7 @@ export const PaymentCollectionPage: React.FC = () => {
                   type="button"
                   onClick={() => setAllocMode('manual')}
                   className={`rounded-lg px-2.5 py-1 ${
-                    allocMode === 'manual' ? 'bg-[#176B61] text-white' : 'text-[#5B6B68]'
+                    allocMode === 'manual' ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E]' : 'text-slate-500 dark:text-[#98989D]'
                   }`}
                 >
                   Pilih Manual
@@ -259,7 +259,7 @@ export const PaymentCollectionPage: React.FC = () => {
               </div>
             )}
 
-            <div className="divide-y divide-[#EEF2F1]">
+            <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
               {openReceivables.map((r) => {
                 const sale = saleMap.get(r.sale_id);
                 const allocated =
@@ -269,14 +269,14 @@ export const PaymentCollectionPage: React.FC = () => {
                   <div key={r.id} className="space-y-2 py-2.5">
                     <div className="flex items-center justify-between text-xs">
                       <div>
-                        <p className="font-bold text-[#202B29]">{sale?.invoice_number ?? 'Tagihan'}</p>
-                        <p className="text-[#5B6B68]">
-                          Sisa: <strong className="text-[#C83A3A]">{formatIDR(r.outstanding_amount)}</strong> · Jatuh tempo:{' '}
+                        <p className="font-bold text-slate-900 dark:text-[#F5F5F7]">{sale?.invoice_number ?? 'Tagihan'}</p>
+                        <p className="text-slate-500 dark:text-[#98989D]">
+                          Sisa: <strong className="text-rose-600 dark:text-rose-400">{formatIDR(r.outstanding_amount)}</strong> · Jatuh tempo:{' '}
                           {r.due_date ? formatDateDDMMYYYY(r.due_date) : 'Tanpa batas'}
                         </p>
                       </div>
                       {allocMode === 'auto' ? (
-                        <span className="tabular-nums text-xs font-bold text-[#168A5B]">
+                        <span className="tabular-nums text-xs font-bold text-emerald-600 dark:text-emerald-400">
                           Alokasi: {formatIDR(allocated)}
                         </span>
                       ) : (
@@ -288,7 +288,7 @@ export const PaymentCollectionPage: React.FC = () => {
                               [r.id]: prev[r.id] ? 0 : r.outstanding_amount,
                             }))
                           }
-                          className="text-xs font-semibold text-[#176B61] hover:underline"
+                          className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline"
                         >
                           {manualAllocMap[r.id] ? 'Kosongkan' : 'Penuh'}
                         </button>

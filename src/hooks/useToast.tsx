@@ -1,7 +1,7 @@
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 import React, { createContext, useCallback, useContext, useState } from 'react';
-import { generateUUID } from '../lib/crypto';
 import { cn } from '../lib/cn';
+import { generateUUID } from '../lib/crypto';
 
 export type ToastVariant = 'success' | 'error' | 'warning' | 'info';
 
@@ -44,22 +44,26 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           <div
             key={t.id}
             className={cn(
-              'pointer-events-auto flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-sm transition-all',
-              t.variant === 'success' && 'border-emerald-200 bg-emerald-50/95 text-emerald-900',
-              t.variant === 'error' && 'border-red-200 bg-red-50/95 text-red-900',
-              t.variant === 'warning' && 'border-amber-200 bg-amber-50/95 text-amber-900',
-              t.variant === 'info' && 'border-[#B9E2DC] bg-[#F2FBF9]/95 text-[#176B61]',
+              'animate-toast ios-glass pointer-events-auto flex items-center gap-3 rounded-2xl border px-4 py-3 text-[13px] font-semibold shadow-lg',
+              t.variant === 'success' &&
+                'border-emerald-500/25 text-emerald-800 dark:border-emerald-400/25 dark:text-emerald-300',
+              t.variant === 'error' &&
+                'border-rose-500/25 text-rose-800 dark:border-rose-400/25 dark:text-rose-300',
+              t.variant === 'warning' &&
+                'border-amber-500/25 text-amber-800 dark:border-amber-400/25 dark:text-amber-300',
+              t.variant === 'info' &&
+                'border-teal-500/25 text-teal-800 dark:border-teal-400/25 dark:text-teal-300',
             )}
           >
-            {t.variant === 'success' && <CheckCircle2 className="h-5 w-5 shrink-0 text-[#168A5B]" />}
-            {t.variant === 'error' && <AlertCircle className="h-5 w-5 shrink-0 text-[#C83A3A]" />}
-            {t.variant === 'warning' && <AlertCircle className="h-5 w-5 shrink-0 text-[#C97A12]" />}
-            {t.variant === 'info' && <Info className="h-5 w-5 shrink-0 text-[#176B61]" />}
+            {t.variant === 'success' && <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />}
+            {t.variant === 'error' && <AlertCircle className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />}
+            {t.variant === 'warning' && <AlertCircle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />}
+            {t.variant === 'info' && <Info className="h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />}
             <span className="flex-1 leading-snug">{t.message}</span>
             <button
               type="button"
               onClick={() => removeToast(t.id)}
-              className="rounded-lg p-1 opacity-60 hover:opacity-100"
+              className="rounded-full p-1 opacity-60 hover:opacity-100"
               aria-label="Tutup notifikasi"
             >
               <X className="h-4 w-4" />

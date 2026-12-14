@@ -118,13 +118,13 @@ export const ReminderCenterPage: React.FC = () => {
     >
       <div className="space-y-4">
         {/* Web Push & iOS Safari PWA Info */}
-        <Card className="space-y-2.5 border-[#CBE6E0] bg-[#F2FBF9]">
+        <Card className="space-y-2.5 border-teal-500/20 dark:border-teal-400/20 bg-teal-500/10 dark:bg-teal-400/12">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-2.5">
-              <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-[#176B61]" />
+              <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />
               <div>
-                <h2 className="text-sm font-bold text-[#176B61]">Push Notification iPhone & Web</h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-[#3E5854]">
+                <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">Push Notification iPhone & Web</h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-teal-800 dark:text-teal-200">
                   Pengingat harian dijalankan oleh <strong>Supabase Edge Function + Cron</strong> pada pukul{' '}
                   {settings?.reminder_time ?? '09:00'} WIB (tidak bergantung timer tab browser). Di iPhone Safari,
                   pastikan aplikasi dipasang ke Home Screen agar Web Push aktif.
@@ -134,7 +134,7 @@ export const ReminderCenterPage: React.FC = () => {
           </div>
 
           {pushStatus && !pushStatus.supported && pushStatus.reason && (
-            <p className="rounded-xl bg-amber-50 p-2.5 text-xs font-medium text-amber-900">
+            <p className="rounded-xl bg-amber-500/12 dark:bg-amber-400/15 p-2.5 text-xs font-medium text-amber-800 dark:text-amber-200">
               {pushStatus.reason}
             </p>
           )}
@@ -171,8 +171,8 @@ export const ReminderCenterPage: React.FC = () => {
               className={cn(
                 'min-h-[38px] shrink-0 rounded-full px-3.5 text-xs font-semibold',
                 tab === t.id
-                  ? 'bg-[#176B61] text-white'
-                  : 'border border-[#DCE6E3] bg-white text-[#4E5E5B]',
+                  ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E]'
+                  : 'border border-black/[0.08] dark:border-white/[0.12] bg-white text-slate-600 dark:bg-[#2C2C2E] dark:text-[#AEAEB2]',
               )}
             >
               {t.label}
@@ -200,22 +200,22 @@ export const ReminderCenterPage: React.FC = () => {
               notifications.map((n) => (
                 <Card
                   key={n.id}
-                  className={cn('space-y-1.5', n.status !== 'read' && 'border-[#176B61] bg-[#F7FBFA]')}
+                  className={cn('space-y-1.5', n.status !== 'read' && 'border-teal-600 dark:border-teal-400 bg-teal-500/10 dark:bg-teal-400/12')}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-xs font-bold text-[#202B29]">{n.title}</span>
+                    <span className="text-xs font-bold text-slate-900 dark:text-[#F5F5F7]">{n.title}</span>
                     <Badge variant={n.status === 'read' ? 'neutral' : 'teal'}>
                       {n.notification_type === 'whatsapp_prepared' ? 'WhatsApp' : n.status === 'read' ? 'Dibaca' : 'Baru'}
                     </Badge>
                   </div>
-                  <p className="whitespace-pre-line text-xs leading-relaxed text-[#4E5E5B]">{n.message}</p>
-                  <div className="flex items-center justify-between pt-1 text-[11px] text-[#7A8A87]">
+                  <p className="whitespace-pre-line text-xs leading-relaxed text-slate-600 dark:text-[#AEAEB2]">{n.message}</p>
+                  <div className="flex items-center justify-between pt-1 text-[11px] text-slate-400 dark:text-[#8E8E93]">
                     <span>{formatDateTimeWIB(n.created_at)}</span>
                     {n.status !== 'read' && (
                       <button
                         type="button"
                         onClick={() => void markNotificationRead(n.id)}
-                        className="font-semibold text-[#176B61] hover:underline"
+                        className="font-semibold text-teal-600 dark:text-teal-400 hover:underline"
                       >
                         Tandai dibaca
                       </button>
@@ -247,7 +247,7 @@ export const ReminderCenterPage: React.FC = () => {
                   <div className="flex items-start justify-between gap-2">
                     <Link to={`/receivables/${r.id}`} className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="truncate text-sm font-bold text-[#202B29]">
+                        <span className="truncate text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
                           {cust?.name ?? 'Pelanggan'}
                         </span>
                         {r.status === 'overdue' && (
@@ -258,11 +258,11 @@ export const ReminderCenterPage: React.FC = () => {
                         )}
                         {r.status === 'partially_paid' && <Badge variant="warning">Sebagian</Badge>}
                       </div>
-                      <p className="mt-0.5 text-xs text-[#5B6B68]">
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-[#98989D]">
                         Jatuh tempo: {r.due_date ? formatDateDDMMYYYY(r.due_date) : 'Tanpa tanggal jatuh tempo'}
                       </p>
                     </Link>
-                    <p className="tabular-nums text-base font-extrabold text-[#C83A3A]">
+                    <p className="tabular-nums text-base font-extrabold text-rose-600 dark:text-rose-400">
                       {formatIDR(r.outstanding_amount)}
                     </p>
                   </div>

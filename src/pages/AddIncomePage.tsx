@@ -55,7 +55,7 @@ export const AddIncomePage: React.FC = () => {
   return (
     <AppShell title="Catat Uang Masuk / Modal" subtitle="Modal, pinjaman, atau pendapatan lain" showBack backTo="/wallets">
       <div className="space-y-4">
-        <div className="flex items-start gap-2.5 rounded-2xl border border-[#CBE6E0] bg-[#F2FBF9] p-3.5 text-xs leading-relaxed text-[#176B61]">
+        <div className="flex items-start gap-2.5 rounded-2xl border border-teal-500/20 dark:border-teal-400/20 bg-teal-500/10 dark:bg-teal-400/12 p-3.5 text-xs leading-relaxed text-teal-600 dark:text-teal-400">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             Modal tambahan & pinjaman tidak dihitung sebagai omzet penjualan. Untuk <strong>pembayaran piutang pelanggan</strong>, gunakan{' '}

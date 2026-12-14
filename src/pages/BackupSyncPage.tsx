@@ -127,14 +127,14 @@ export const BackupSyncPage: React.FC = () => {
                   !isOnline
                     ? 'bg-amber-100 text-amber-800'
                     : failedCount > 0
-                      ? 'bg-red-100 text-[#C83A3A]'
-                      : 'bg-[#DDF2ED] text-[#176B61]'
+                      ? 'bg-red-100 text-rose-600 dark:text-rose-400'
+                      : 'bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300'
                 }`}
               >
                 {isOnline ? <CloudCheck className="h-5 w-5" /> : <CloudOff className="h-5 w-5" />}
               </div>
               <div>
-                <h2 className="text-sm font-bold text-[#202B29]">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
                   {!isOnline
                     ? 'Status: Offline'
                     : isSyncing
@@ -147,7 +147,7 @@ export const BackupSyncPage: React.FC = () => {
                             : 'Status: Online & Tersinkron'
                           : 'Status: Mode Lokal (Menunggu Koneksi Cloud)'}
                 </h2>
-                <p className="text-xs text-[#5B6B68]">
+                <p className="text-xs text-slate-500 dark:text-[#98989D]">
                   Antrean pending: <strong>{pendingCount}</strong> · Gagal/konflik: <strong>{failedCount}</strong>
                 </p>
               </div>
@@ -155,13 +155,13 @@ export const BackupSyncPage: React.FC = () => {
           </div>
 
           {!cloudConfigured && (
-            <div className="rounded-xl border border-[#DCEAE7] bg-[#F2FBF9] p-3 text-xs leading-relaxed text-[#176B61]">
+            <div className="rounded-xl border border-teal-500/20 dark:border-teal-400/20 bg-teal-500/10 dark:bg-teal-400/12 p-3 text-xs leading-relaxed text-teal-600 dark:text-teal-400">
               Cloud Supabase belum dihubungkan pada <code>.env</code>. Semua transaksi disimpan secara aman di IndexedDB dan antrean tidak ditandai tersinkron sampai server mengonfirmasi keberhasilan.
             </div>
           )}
 
           {lastError && (
-            <div className="flex items-center gap-2 rounded-xl bg-red-50 p-3 text-xs text-[#C83A3A]">
+            <div className="flex items-center gap-2 rounded-xl bg-rose-500/12 dark:bg-rose-400/15 p-3 text-xs text-rose-600 dark:text-rose-400">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>{lastError}</span>
             </div>
@@ -185,15 +185,15 @@ export const BackupSyncPage: React.FC = () => {
             )}
           </div>
           {lastSyncedAt && (
-            <p className="text-[11px] text-[#5B6B68]">Terakhir sinkron: {formatDateTimeWIB(lastSyncedAt)}</p>
+            <p className="text-[11px] text-slate-500 dark:text-[#98989D]">Terakhir sinkron: {formatDateTimeWIB(lastSyncedAt)}</p>
           )}
         </Card>
 
         {/* Manual Backup & Restore */}
         <Card className="space-y-3">
           <div>
-            <h2 className="text-sm font-bold text-[#202B29]">Backup Manual (JSON)</h2>
-            <p className="text-xs text-[#5B6B68]">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Backup Manual (JSON)</h2>
+            <p className="text-xs text-slate-500 dark:text-[#98989D]">
               Backup terakhir:{' '}
               {settings?.last_backup_at ? formatDateTimeWIB(settings.last_backup_at) : 'Belum pernah backup'}
             </p>
@@ -203,7 +203,7 @@ export const BackupSyncPage: React.FC = () => {
               <Download className="h-4 w-4" />
               Unduh Backup
             </Button>
-            <label className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D5E0DD] bg-white px-4 text-sm font-semibold text-[#202B29] hover:bg-[#F2F6F5]">
+            <label className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] px-4 text-sm font-semibold text-slate-900 dark:text-[#F5F5F7] hover:bg-[#F2F6F5]">
               <Upload className="h-4 w-4" />
               Pulihkan File
               <input type="file" accept="application/json" onChange={handleRestoreFile} className="hidden" />
@@ -213,18 +213,18 @@ export const BackupSyncPage: React.FC = () => {
 
         {/* Queue Items */}
         <Card className="space-y-2.5">
-          <h2 className="text-sm font-bold text-[#202B29]">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
             Antrean Sinkronisasi ({queueItems.filter((q) => q.status !== 'synced').length} aktif)
           </h2>
           {queueItems.length === 0 ? (
-            <p className="text-xs text-[#5B6B68]">Antrean kosong.</p>
+            <p className="text-xs text-slate-500 dark:text-[#98989D]">Antrean kosong.</p>
           ) : (
-            <div className="divide-y divide-[#EEF2F1]">
+            <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
               {queueItems.slice(0, 15).map((q) => (
                 <div key={q.id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#202B29]">{q.operation_type}</span>
+                      <span className="font-bold text-slate-900 dark:text-[#F5F5F7]">{q.operation_type}</span>
                       <Badge
                         variant={
                           q.status === 'synced'
@@ -237,17 +237,17 @@ export const BackupSyncPage: React.FC = () => {
                         {q.status}
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-[#5B6B68]">
+                    <p className="text-[11px] text-slate-500 dark:text-[#98989D]">
                       Key: {q.idempotency_key.slice(0, 8)}... · {formatDateTimeWIB(q.created_at)}
                     </p>
-                    {q.last_error && <p className="text-[11px] text-[#C83A3A]">{q.last_error}</p>}
+                    {q.last_error && <p className="text-[11px] text-rose-600 dark:text-rose-400">{q.last_error}</p>}
                   </div>
                   {q.status !== 'synced' && (
                     <div className="flex gap-1">
                       <button
                         type="button"
                         onClick={() => void syncEngine.retryFailedItem(q.id)}
-                        className="rounded-lg p-1.5 text-[#176B61] hover:bg-[#DDF2ED]"
+                        className="rounded-lg p-1.5 text-teal-600 dark:text-teal-400 hover:bg-teal-500/12 dark:bg-teal-400/15"
                         title="Ulangi"
                       >
                         <RotateCcw className="h-4 w-4" />
@@ -255,7 +255,7 @@ export const BackupSyncPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void syncEngine.discardQueueItem(q.id)}
-                        className="rounded-lg p-1.5 text-[#C83A3A] hover:bg-red-50"
+                        className="rounded-lg p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-500/12 dark:bg-rose-400/15"
                         title="Hapus antrean"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -270,14 +270,14 @@ export const BackupSyncPage: React.FC = () => {
 
         {/* Sync & Audit Logs */}
         <Card className="space-y-2">
-          <h2 className="text-sm font-bold text-[#202B29]">Log Sinkronisasi & Audit ({syncLogs.length + auditLogs.length})</h2>
-          <div className="max-h-56 divide-y divide-[#EEF2F1] overflow-y-auto text-xs">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Log Sinkronisasi & Audit ({syncLogs.length + auditLogs.length})</h2>
+          <div className="max-h-56 divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-y-auto text-xs">
             {auditLogs.map((a) => (
               <div key={a.id} className="py-2">
-                <span className="font-bold text-[#202B29]">
+                <span className="font-bold text-slate-900 dark:text-[#F5F5F7]">
                   [Audit] {a.entity_type}.{a.action}
                 </span>{' '}
-                <span className="text-[#5B6B68]">· {formatDateTimeWIB(a.created_at)}</span>
+                <span className="text-slate-500 dark:text-[#98989D]">· {formatDateTimeWIB(a.created_at)}</span>
               </div>
             ))}
           </div>
@@ -285,10 +285,10 @@ export const BackupSyncPage: React.FC = () => {
 
         {/* Demo & Reset Tools */}
         <Card className="space-y-2.5">
-          <h2 className="text-sm font-bold text-[#202B29]">Simulasi Demo & Reset Lokal</h2>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Simulasi Demo & Reset Lokal</h2>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button variant="outline" onClick={handleLoadDemo}>
-              <Sparkles className="h-4 w-4 text-[#176B61]" />
+              <Sparkles className="h-4 w-4 text-teal-600 dark:text-teal-400" />
               Muat Data Contoh (Demo)
             </Button>
             <Button variant="danger" onClick={() => setConfirmReset(true)}>

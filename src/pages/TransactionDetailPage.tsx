@@ -68,7 +68,7 @@ export const TransactionDetailPage: React.FC = () => {
     return (
       <AppShell title="Detail Transaksi" showBack backTo="/transactions">
         <Card>
-          <p className="text-sm text-[#5B6B68]">Memuat atau transaksi tidak ditemukan...</p>
+          <p className="text-sm text-slate-500 dark:text-[#98989D]">Memuat atau transaksi tidak ditemukan...</p>
         </Card>
       </AppShell>
     );
@@ -138,10 +138,10 @@ export const TransactionDetailPage: React.FC = () => {
         <Card className="space-y-3">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-xs font-semibold text-[#5B6B68]">Pelanggan</p>
-              <p className="text-base font-bold text-[#202B29]">
+              <p className="text-xs font-semibold text-slate-500 dark:text-[#98989D]">Pelanggan</p>
+              <p className="text-base font-bold text-slate-900 dark:text-[#F5F5F7]">
                 {customer ? (
-                  <Link to={`/customers/${customer.id}`} className="text-[#176B61] hover:underline">
+                  <Link to={`/customers/${customer.id}`} className="text-teal-600 dark:text-teal-400 hover:underline">
                     {customer.name}
                   </Link>
                 ) : (
@@ -159,17 +159,17 @@ export const TransactionDetailPage: React.FC = () => {
           </div>
 
           {sale.status === 'void' && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-[#C83A3A]">
+            <div className="rounded-xl border border-rose-500/25 dark:border-rose-400/25 bg-rose-500/12 dark:bg-rose-400/15 p-3 text-xs text-rose-600 dark:text-rose-400">
               <strong>Alasan pembatalan:</strong> {sale.void_reason} ({formatDateTimeWIB(sale.voided_at)})
             </div>
           )}
 
-          <div className="divide-y divide-[#EEF2F1] border-t border-[#EEF2F1] pt-2 text-sm">
+          <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08] border-t border-black/[0.06] dark:border-white/[0.08] pt-2 text-sm">
             {items.map((it) => (
               <div key={it.id} className="flex items-center justify-between py-2">
                 <div>
-                  <p className="font-semibold text-[#202B29]">{it.product_name}</p>
-                  <p className="text-xs text-[#5B6B68]">
+                  <p className="font-semibold text-slate-900 dark:text-[#F5F5F7]">{it.product_name}</p>
+                  <p className="text-xs text-slate-500 dark:text-[#98989D]">
                     {it.quantity} × {formatIDR(it.unit_price)}
                   </p>
                 </div>
@@ -178,41 +178,41 @@ export const TransactionDetailPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="space-y-1.5 border-t border-[#EEF2F1] pt-3 text-sm">
-            <div className="flex justify-between text-[#5B6B68]">
+          <div className="space-y-1.5 border-t border-black/[0.06] dark:border-white/[0.08] pt-3 text-sm">
+            <div className="flex justify-between text-slate-500 dark:text-[#98989D]">
               <span>Subtotal</span>
               <span className="tabular-nums">{formatIDR(sale.subtotal)}</span>
             </div>
             {sale.discount > 0 && (
-              <div className="flex justify-between text-[#5B6B68]">
+              <div className="flex justify-between text-slate-500 dark:text-[#98989D]">
                 <span>Diskon</span>
                 <span className="tabular-nums">-{formatIDR(sale.discount)}</span>
               </div>
             )}
-            <div className="flex justify-between text-base font-extrabold text-[#202B29]">
+            <div className="flex justify-between text-base font-extrabold text-slate-900 dark:text-[#F5F5F7]">
               <span>Total Penjualan</span>
               <span className="tabular-nums">{formatIDR(sale.total_amount)}</span>
             </div>
-            <div className="flex justify-between text-sm font-semibold text-[#168A5B]">
+            <div className="flex justify-between text-sm font-semibold text-emerald-600 dark:text-emerald-400">
               <span>Sudah Dibayar</span>
               <span className="tabular-nums">{formatIDR(sale.paid_amount)}</span>
             </div>
-            <div className="flex justify-between text-sm font-bold text-[#C83A3A]">
+            <div className="flex justify-between text-sm font-bold text-rose-600 dark:text-rose-400">
               <span>Sisa Tagihan</span>
               <span className="tabular-nums">{formatIDR(outstanding)}</span>
             </div>
           </div>
 
           {sale.notes && (
-            <p className="rounded-xl bg-[#F4F8F7] p-2.5 text-xs text-[#4E5E5B]">Catatan: {sale.notes}</p>
+            <p className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] p-2.5 text-xs text-slate-600 dark:text-[#AEAEB2]">Catatan: {sale.notes}</p>
           )}
         </Card>
 
         {receivable && sale.status !== 'void' && (
           <Card className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-[#5B6B68]">Status Piutang</p>
-              <p className="text-sm font-bold text-[#202B29]">
+              <p className="text-xs font-semibold text-slate-500 dark:text-[#98989D]">Status Piutang</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
                 Jatuh tempo: {receivable.due_date ? formatDateDDMMYYYY(receivable.due_date) : 'Tanpa batas'}
               </p>
             </div>
@@ -231,21 +231,21 @@ export const TransactionDetailPage: React.FC = () => {
 
         {allocations.length > 0 && (
           <Card className="space-y-2">
-            <h2 className="text-xs font-bold uppercase tracking-wide text-[#5B6B68]">Riwayat Pembayaran</h2>
-            <div className="divide-y divide-[#EEF2F1]">
+            <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#98989D]">Riwayat Pembayaran</h2>
+            <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
               {allocations.map((a) => {
                 const pay = payments.find((p) => p?.id === a.payment_id);
                 return (
                   <div key={a.id} className="flex items-center justify-between py-2 text-xs">
                     <div>
-                      <p className="font-semibold text-[#202B29]">
+                      <p className="font-semibold text-slate-900 dark:text-[#F5F5F7]">
                         {pay ? formatDateTimeWIB(pay.payment_date) : '-'}
                       </p>
-                      <p className="text-[#5B6B68]">
+                      <p className="text-slate-500 dark:text-[#98989D]">
                         {pay?.payment_method.toUpperCase()} {pay?.status === 'void' ? '(Void)' : ''}
                       </p>
                     </div>
-                    <span className="tabular-nums font-bold text-[#168A5B]">
+                    <span className="tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
                       {formatIDR(a.allocated_amount)}
                     </span>
                   </div>
@@ -277,8 +277,8 @@ export const TransactionDetailPage: React.FC = () => {
 
         {/* Inline Edit Form */}
         {editing && sale.status !== 'void' && (
-          <Card className="space-y-3 border-[#176B61]">
-            <h2 className="text-sm font-bold text-[#176B61]">Edit Transaksi</h2>
+          <Card className="space-y-3 border-teal-600 dark:border-teal-400">
+            <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">Edit Transaksi</h2>
             <form onSubmit={handleSaveEdit} className="space-y-3">
               <Select
                 label="Pelanggan"

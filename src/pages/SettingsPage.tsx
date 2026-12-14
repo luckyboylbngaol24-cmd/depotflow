@@ -1,4 +1,4 @@
-import { KeyRound, LogOut, Plus, Save, Wallet as WalletIcon } from 'lucide-react';
+import { KeyRound, LogOut, Palette, Plus, Save, Wallet as WalletIcon } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge';
@@ -14,7 +14,9 @@ import {
   useProfile,
   useWallets,
 } from '../hooks/useDepotData';
+import { useTheme, type ThemeMode } from '../hooks/useTheme';
 import { useToast } from '../hooks/useToast';
+import { cn } from '../lib/cn';
 import { formatDateTimeWIB } from '../lib/date';
 import { formatIDR } from '../lib/format';
 import { AppShell } from '../layouts/AppShell';
@@ -26,6 +28,7 @@ import { createWallet, updateWallet } from '../services/walletService';
 
 export const SettingsPage: React.FC = () => {
   const { session, signOut } = useAuth();
+  const { mode, setMode } = useTheme();
   const { showToast } = useToast();
   const ownerId = session?.ownerId ?? '';
 
@@ -35,13 +38,11 @@ export const SettingsPage: React.FC = () => {
   const products = useProducts(ownerId) ?? [];
   const categories = useExpenseCategories(ownerId) ?? [];
 
-  // Business
   const [businessName, setBusinessName] = useState('');
   const [ownerName, setOwnerName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
 
-  // Pricing & Inventory & Reminder
   const [defaultPrice, setDefaultPrice] = useState(5000);
   const [cogsPerGallon, setCogsPerGallon] = useState(0);
   const [reminderEnabled, setReminderEnabled] = useState(true);
@@ -53,7 +54,6 @@ export const SettingsPage: React.FC = () => {
   const [autoDeductFilled, setAutoDeductFilled] = useState(true);
   const [autoAddEmpty, setAutoAddEmpty] = useState(true);
 
-  // Add Product / Wallet / Category
   const [newProdName, setNewProdName] = useState('');
   const [newProdPrice, setNewProdPrice] = useState(5000);
   const [newWalletName, setNewWalletName] = useState('');
@@ -61,7 +61,6 @@ export const SettingsPage: React.FC = () => {
   const [newWalletBalance, setNewWalletBalance] = useState(0);
   const [newCategoryName, setNewCategoryName] = useState('');
 
-  // Password
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [saving, setSaving] = useState(false);
@@ -183,12 +182,43 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <AppShell title="Pengaturan" subtitle="Konfigurasi usaha, harga, wallet, stok & pengingat" showBack backTo="/more">
+    <AppShell title="Pengaturan" subtitle="Tampilan, harga, wallet, stok & pengingat" showBack backTo="/more">
       <div className="space-y-4">
+        {/* Appearance Theme */}
+        <Card className="space-y-3">
+          <h2 className="flex items-center gap-1.5 text-sm font-bold text-teal-600 dark:text-teal-400">
+            <Palette className="h-4 w-4" />
+            Tampilan iPhone (Terang / Gelap)
+          </h2>
+          <div className="grid grid-cols-3 rounded-[11px] bg-black/[0.06] p-[3px] dark:bg-white/[0.09]">
+            {(
+              [
+                { id: 'system', label: 'Otomatis' },
+                { id: 'light', label: 'Terang' },
+                { id: 'dark', label: 'Gelap' },
+              ] as Array<{ id: ThemeMode; label: string }>
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setMode(opt.id)}
+                className={cn(
+                  'min-h-[36px] rounded-[8.5px] text-xs font-semibold transition-all',
+                  mode === opt.id
+                    ? 'bg-white text-slate-900 shadow-xs dark:bg-[#3A3A3C] dark:text-white'
+                    : 'text-slate-600 dark:text-[#98989D]',
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </Card>
+
         {/* Business Profile */}
         <Card>
           <form onSubmit={handleSaveProfile} className="space-y-3">
-            <h2 className="text-sm font-bold text-[#176B61]">Profil Usaha</h2>
+            <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">Profil Usaha</h2>
             <Input
               label="Nama Depot"
               required
@@ -221,7 +251,7 @@ export const SettingsPage: React.FC = () => {
         {/* Pricing, Reminders & Inventory Rules */}
         <Card>
           <form onSubmit={handleSaveAppSettings} className="space-y-4">
-            <h2 className="text-sm font-bold text-[#176B61]">Harga, Pengingat & Stok</h2>
+            <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">Harga, Pengingat & Stok</h2>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <CurrencyInput
@@ -237,13 +267,13 @@ export const SettingsPage: React.FC = () => {
               />
             </div>
 
-            <div className="space-y-2.5 border-t border-[#EEF2F1] pt-3">
-              <label className="flex items-center gap-2.5 text-xs font-bold text-[#202B29]">
+            <div className="space-y-2.5 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+              <label className="flex items-center gap-2.5 text-xs font-bold">
                 <input
                   type="checkbox"
                   checked={reminderEnabled}
                   onChange={(e) => setReminderEnabled(e.target.checked)}
-                  className="h-4 w-4 accent-[#176B61]"
+                  className="h-4 w-4 accent-teal-600"
                 />
                 Aktifkan Pengingat Tagihan Harian
               </label>
@@ -273,7 +303,7 @@ export const SettingsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="space-y-2.5 border-t border-[#EEF2F1] pt-3">
+            <div className="space-y-2.5 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
               <div className="grid grid-cols-2 gap-3">
                 <Input
                   label="Batas Min. Galon Isi"
@@ -290,21 +320,21 @@ export const SettingsPage: React.FC = () => {
                   onChange={(e) => setMinEmpty(Math.max(0, Number(e.target.value) || 0))}
                 />
               </div>
-              <label className="flex items-center gap-2.5 text-xs font-medium text-[#202B29]">
+              <label className="flex items-center gap-2.5 text-xs font-medium">
                 <input
                   type="checkbox"
                   checked={autoDeductFilled}
                   onChange={(e) => setAutoDeductFilled(e.target.checked)}
-                  className="h-4 w-4 accent-[#176B61]"
+                  className="h-4 w-4 accent-teal-600"
                 />
                 Otomatis kurangi stok galon isi saat penjualan
               </label>
-              <label className="flex items-center gap-2.5 text-xs font-medium text-[#202B29]">
+              <label className="flex items-center gap-2.5 text-xs font-medium">
                 <input
                   type="checkbox"
                   checked={autoAddEmpty}
                   onChange={(e) => setAutoAddEmpty(e.target.checked)}
-                  className="h-4 w-4 accent-[#176B61]"
+                  className="h-4 w-4 accent-teal-600"
                 />
                 Otomatis tambah stok galon kosong saat pengembalian
               </label>
@@ -319,13 +349,13 @@ export const SettingsPage: React.FC = () => {
 
         {/* Products */}
         <Card className="space-y-3">
-          <h2 className="text-sm font-bold text-[#176B61]">Daftar Produk</h2>
-          <div className="divide-y divide-[#EEF2F1]">
+          <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">Daftar Produk</h2>
+          <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
             {products.map((p) => (
-              <div key={p.id} className="flex items-center justify-between py-2 text-xs">
+              <div key={p.id} className="flex items-center justify-between py-2.5 text-xs">
                 <div>
-                  <p className="font-bold text-[#202B29]">{p.name}</p>
-                  <p className="text-[#5B6B68]">
+                  <p className="font-bold">{p.name}</p>
+                  <p className="text-slate-500 dark:text-[#98989D]">
                     {formatIDR(p.price)} / {p.unit}
                   </p>
                 </div>
@@ -339,7 +369,6 @@ export const SettingsPage: React.FC = () => {
                       is_active: !p.is_active,
                     })
                   }
-                  className="font-semibold text-[#176B61]"
                 >
                   <Badge variant={p.is_active ? 'success' : 'neutral'}>
                     {p.is_active ? 'Aktif' : 'Nonaktif'}
@@ -348,7 +377,10 @@ export const SettingsPage: React.FC = () => {
               </div>
             ))}
           </div>
-          <form onSubmit={handleAddProduct} className="grid grid-cols-1 gap-2 border-t border-[#EEF2F1] pt-3 sm:grid-cols-3">
+          <form
+            onSubmit={handleAddProduct}
+            className="grid grid-cols-1 gap-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08] sm:grid-cols-3"
+          >
             <Input
               placeholder="Nama produk (mis. Galon RO)"
               value={newProdName}
@@ -364,15 +396,15 @@ export const SettingsPage: React.FC = () => {
 
         {/* Wallets Management */}
         <Card className="space-y-3">
-          <h2 className="flex items-center gap-1.5 text-sm font-bold text-[#176B61]">
+          <h2 className="flex items-center gap-1.5 text-sm font-bold text-teal-600 dark:text-teal-400">
             <WalletIcon className="h-4 w-4" /> Kelola Wallet
           </h2>
-          <div className="divide-y divide-[#EEF2F1]">
+          <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
             {wallets.map((w) => (
-              <div key={w.id} className="flex items-center justify-between py-2 text-xs">
+              <div key={w.id} className="flex items-center justify-between py-2.5 text-xs">
                 <div>
-                  <p className="font-bold text-[#202B29]">{w.name}</p>
-                  <p className="text-[#5B6B68]">
+                  <p className="font-bold">{w.name}</p>
+                  <p className="text-slate-500 dark:text-[#98989D]">
                     {w.type.toUpperCase()} · Saldo {formatIDR(w.current_balance)}
                   </p>
                 </div>
@@ -387,7 +419,10 @@ export const SettingsPage: React.FC = () => {
               </div>
             ))}
           </div>
-          <form onSubmit={handleAddWallet} className="space-y-2 border-t border-[#EEF2F1] pt-3">
+          <form
+            onSubmit={handleAddWallet}
+            className="space-y-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]"
+          >
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <Input
                 placeholder="Nama wallet baru"
@@ -413,18 +448,19 @@ export const SettingsPage: React.FC = () => {
 
         {/* Expense Categories */}
         <Card className="space-y-3">
-          <h2 className="text-sm font-bold text-[#176B61]">Kategori Pengeluaran</h2>
+          <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">Kategori Pengeluaran</h2>
           <div className="flex flex-wrap gap-1.5">
             {categories.map((c) => (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => void toggleExpenseCategory(c.id, !c.is_active)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                className={cn(
+                  'rounded-full px-3 py-1 text-xs font-semibold transition-colors',
                   c.is_active
-                    ? 'border-[#B9E2DC] bg-[#F2FBF9] text-[#176B61]'
-                    : 'border-[#E3EAE8] bg-[#F4F6F5] text-[#8E9E9B] line-through'
-                }`}
+                    ? 'bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300'
+                    : 'bg-black/[0.05] text-slate-400 line-through dark:bg-white/[0.08] dark:text-[#636366]',
+                )}
               >
                 {c.name}
               </button>
@@ -448,8 +484,8 @@ export const SettingsPage: React.FC = () => {
         {/* Backup Shortcut */}
         <Card className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-bold text-[#202B29]">Backup & Sinkronisasi</p>
-            <p className="text-xs text-[#5B6B68]">
+            <p className="text-sm font-bold">Backup & Sinkronisasi</p>
+            <p className="text-xs text-slate-500 dark:text-[#98989D]">
               Backup terakhir: {settings?.last_backup_at ? formatDateTimeWIB(settings.last_backup_at) : 'Belum pernah'}
             </p>
           </div>
@@ -463,8 +499,8 @@ export const SettingsPage: React.FC = () => {
         {/* Security / Change Password */}
         <Card className="space-y-3">
           <form onSubmit={handleChangePassword} className="space-y-3">
-            <h2 className="flex items-center gap-1.5 text-sm font-bold text-[#202B29]">
-              <KeyRound className="h-4 w-4 text-[#176B61]" />
+            <h2 className="flex items-center gap-1.5 text-sm font-bold">
+              <KeyRound className="h-4 w-4 text-teal-600 dark:text-teal-400" />
               Keamanan Akun Pemilik ({session?.email})
             </h2>
             <Input

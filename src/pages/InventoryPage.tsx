@@ -77,12 +77,12 @@ export const InventoryPage: React.FC = () => {
             <Card key={row.inv.id} className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#DDF2ED] text-[#176B61]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300">
                     <Package className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-bold text-[#202B29]">{row.label}</h2>
-                    <p className="text-[11px] text-[#5B6B68]">Batas min: {row.minThreshold} galon</p>
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">{row.label}</h2>
+                    <p className="text-[11px] text-slate-500 dark:text-[#98989D]">Batas min: {row.minThreshold} galon</p>
                   </div>
                 </div>
                 {row.lowStock ? (
@@ -95,25 +95,25 @@ export const InventoryPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex items-baseline justify-between rounded-xl bg-[#F4F8F7] px-3.5 py-2.5">
-                <span className="text-xs font-medium text-[#5B6B68]">Stok Saat Ini</span>
-                <span className="tabular-nums text-2xl font-extrabold text-[#176B61]">
+              <div className="flex items-baseline justify-between rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3.5 py-2.5">
+                <span className="text-xs font-medium text-slate-500 dark:text-[#98989D]">Stok Saat Ini</span>
+                <span className="tabular-nums text-2xl font-extrabold text-teal-600 dark:text-teal-400">
                   {row.inv.current_quantity} <span className="text-xs font-semibold">galon</span>
                 </span>
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                <div className="rounded-lg bg-[#F9FBFB] p-2">
-                  <p className="text-[11px] text-[#5B6B68]">Awal</p>
+                <div className="rounded-lg bg-[#F2F2F7]/70 dark:bg-[#2C2C2E]/70 p-2">
+                  <p className="text-[11px] text-slate-500 dark:text-[#98989D]">Awal</p>
                   <p className="tabular-nums font-bold">{row.inv.initial_quantity}</p>
                 </div>
-                <div className="rounded-lg bg-emerald-50/60 p-2">
-                  <p className="text-[11px] text-[#168A5B]">Masuk</p>
-                  <p className="tabular-nums font-bold text-[#168A5B]">+{row.stockIn}</p>
+                <div className="rounded-lg bg-emerald-500/10 dark:bg-emerald-400/12 p-2">
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400">Masuk</p>
+                  <p className="tabular-nums font-bold text-emerald-600 dark:text-emerald-400">+{row.stockIn}</p>
                 </div>
-                <div className="rounded-lg bg-red-50/60 p-2">
-                  <p className="text-[11px] text-[#C83A3A]">Keluar</p>
-                  <p className="tabular-nums font-bold text-[#C83A3A]">-{row.stockOut}</p>
+                <div className="rounded-lg bg-rose-500/10 dark:bg-rose-400/12 p-2">
+                  <p className="text-[11px] text-rose-600 dark:text-rose-400">Keluar</p>
+                  <p className="tabular-nums font-bold text-rose-600 dark:text-rose-400">-{row.stockOut}</p>
                 </div>
               </div>
             </Card>
@@ -128,7 +128,7 @@ export const InventoryPage: React.FC = () => {
         </Link>
 
         <div className="space-y-2.5">
-          <h2 className="text-sm font-bold text-[#202B29]">Riwayat Pergerakan Stok ({movements.length})</h2>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Riwayat Pergerakan Stok ({movements.length})</h2>
           {movements.length === 0 ? (
             <EmptyState
               icon={<Package className="h-6 w-6" />}
@@ -136,20 +136,20 @@ export const InventoryPage: React.FC = () => {
               description="Penjualan galon, pengembalian galon kosong, dan penyesuaian manual akan tercatat di sini."
             />
           ) : (
-            <Card className="divide-y divide-[#EEF2F1] p-0">
+            <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
               {movements.slice(0, 30).map((m) => (
                 <div key={m.id} className="flex items-center justify-between gap-3 px-4 py-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#202B29]">
+                    <p className="text-xs font-bold text-slate-900 dark:text-[#F5F5F7]">
                       {invLabelMap.get(m.inventory_id) ?? 'Galon'} ·{' '}
                       {MOVEMENT_LABEL[m.movement_type] ?? m.movement_type}
                     </p>
-                    <p className="truncate text-xs text-[#5B6B68]">{m.notes || '-'}</p>
-                    <p className="text-[11px] text-[#7A8A87]">{formatDateTimeWIB(m.created_at)}</p>
+                    <p className="truncate text-xs text-slate-500 dark:text-[#98989D]">{m.notes || '-'}</p>
+                    <p className="text-[11px] text-slate-400 dark:text-[#8E8E93]">{formatDateTimeWIB(m.created_at)}</p>
                   </div>
                   <span
                     className={`tabular-nums shrink-0 text-sm font-extrabold ${
-                      m.quantity >= 0 ? 'text-[#168A5B]' : 'text-[#C83A3A]'
+                      m.quantity >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                     }`}
                   >
                     {m.quantity >= 0 ? `+${m.quantity}` : m.quantity}

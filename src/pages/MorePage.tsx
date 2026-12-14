@@ -79,32 +79,32 @@ export const MorePage: React.FC = () => {
   return (
     <AppShell title="Menu Lainnya" subtitle={profile?.business_name || 'DepotFlow'}>
       <div className="space-y-4">
-        <Card className="divide-y divide-[#EEF2F1] p-0">
+        <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
           {items.map((item) => {
             const Icon = item.icon;
             return (
               <Link
                 key={item.to}
                 to={item.to}
-                className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-[#F7FAF9]"
+                className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-black/[0.03] dark:bg-white dark:bg-[#1C1C1E]/[0.04]"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#DDF2ED] text-[#176B61]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300">
                     <Icon className="h-5 w-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-[#202B29]">{item.title}</span>
+                      <span className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">{item.title}</span>
                       {item.badge && (
-                        <span className="rounded-full bg-[#C83A3A] px-2 py-0.5 text-[10px] font-bold text-white">
+                        <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white">
                           {item.badge}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#5B6B68]">{item.desc}</p>
+                    <p className="text-xs text-slate-500 dark:text-[#98989D]">{item.desc}</p>
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-[#8E9E9B]" />
+                <ChevronRight className="h-4 w-4 text-slate-400 dark:text-[#636366]" />
               </Link>
             );
           })}

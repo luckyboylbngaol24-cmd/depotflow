@@ -65,39 +65,43 @@ export const InitialSetupPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] px-4 py-6 safe-top safe-bottom">
+    <div className="min-h-dvh bg-[#F2F2F7] px-4 py-6 safe-top safe-bottom dark:bg-black">
       <div className="mx-auto max-w-xl space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#176B61] text-white">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-600 text-white shadow-sm dark:bg-teal-500 dark:text-[#04211E]">
               <Droplets className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-xl font-extrabold text-[#202B29]">Setup Awal DepotFlow</h1>
-              <p className="text-xs text-[#5B6B68]">Buat akun pemilik tunggal & konfigurasi awal usaha</p>
+              <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                Setup Awal DepotFlow
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-[#98989D]">
+                Buat akun pemilik tunggal & konfigurasi awal usaha
+              </p>
             </div>
           </div>
-          <Link to="/login" className="text-xs font-semibold text-[#176B61] hover:underline">
+          <Link to="/login" className="text-xs font-semibold text-teal-600 hover:underline dark:text-teal-400">
             Sudah punya akun? Masuk
           </Link>
         </div>
 
         <Card className="p-5">
           {!isSupabaseConfigured && (
-            <div className="mb-4 rounded-xl border border-[#DCEAE7] bg-[#F2FBF9] p-3 text-xs leading-relaxed text-[#176B61]">
+            <div className="mb-4 rounded-2xl bg-teal-500/10 p-3 text-xs leading-relaxed text-teal-800 dark:bg-teal-400/12 dark:text-teal-300">
               Mode Lokal aktif (Supabase belum dihubungkan di <code>.env</code>). Anda tetap dapat menggunakan seluruh fitur sekarang secara offline-first.
             </div>
           )}
 
           {error && (
-            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-[#C83A3A]">
+            <div className="mb-4 rounded-2xl bg-rose-500/12 p-3 text-xs font-medium text-rose-700 dark:text-rose-300">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-3">
-              <h2 className="flex items-center gap-1.5 text-sm font-bold text-[#176B61]">
+              <h2 className="flex items-center gap-1.5 text-sm font-bold text-teal-600 dark:text-teal-400">
                 <ShieldCheck className="h-4 w-4" />
                 1. Akun Pemilik (Single User)
               </h2>
@@ -121,8 +125,8 @@ export const InitialSetupPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="space-y-3 border-t border-[#EEF2F1] pt-4">
-              <h2 className="text-sm font-bold text-[#176B61]">2. Profil Usaha Depot</h2>
+            <div className="space-y-3 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
+              <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">2. Profil Usaha Depot</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Input
                   label="Nama Depot"
@@ -159,8 +163,10 @@ export const InitialSetupPage: React.FC = () => {
               />
             </div>
 
-            <div className="space-y-3 border-t border-[#EEF2F1] pt-4">
-              <h2 className="text-sm font-bold text-[#176B61]">3. Saldo Awal Wallet & Stok Awal Galon</h2>
+            <div className="space-y-3 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
+              <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">
+                3. Saldo Awal Wallet & Stok Awal Galon
+              </h2>
               <div className="grid gap-3 sm:grid-cols-3">
                 <CurrencyInput label="Kas Tunai" value={initialCash} onChange={setInitialCash} />
                 <CurrencyInput label="Rekening Bank" value={initialBank} onChange={setInitialBank} />
@@ -184,15 +190,15 @@ export const InitialSetupPage: React.FC = () => {
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#DCEAE7] bg-[#F7FBFA] p-3">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-teal-500/10 p-3.5 dark:bg-teal-400/12">
               <input
                 type="checkbox"
                 checked={loadDemo}
                 onChange={(e) => setLoadDemo(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#176B61]"
+                className="mt-0.5 h-4 w-4 accent-teal-600"
               />
-              <span className="text-xs leading-relaxed text-[#3C4B48]">
-                <strong className="inline-flex items-center gap-1 text-[#176B61]">
+              <span className="text-xs leading-relaxed text-slate-700 dark:text-[#E5E5EA]">
+                <strong className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-300">
                   <Sparkles className="h-3.5 w-3.5" /> Sertakan Data Contoh (Demo)
                 </strong>
                 <br />

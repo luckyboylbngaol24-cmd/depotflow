@@ -22,25 +22,26 @@ export const Dialog: React.FC<{
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
+      className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl safe-bottom sm:rounded-2xl"
+        className="ios-card animate-sheet-up max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-[26px] p-5 safe-bottom sm:rounded-[24px]"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-slate-300 dark:bg-white/20 sm:hidden" />
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-[#202B29]">{title}</h3>
-            {subtitle && <p className="mt-0.5 text-xs text-[#5B6B68]">{subtitle}</p>}
+            <h3 className="text-[17px] font-bold tracking-tight text-slate-900 dark:text-white">{title}</h3>
+            {subtitle && <p className="mt-0.5 text-xs text-slate-500 dark:text-[#98989D]">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-[#5B6B68] hover:bg-[#F2F6F5]"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.06] text-slate-500 hover:bg-black/[0.1] dark:bg-white/[0.1] dark:text-[#AEAEB2]"
             aria-label="Tutup dialog"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
         {children}
@@ -94,11 +95,11 @@ export const ConfirmDialog: React.FC<{
 
   return (
     <Dialog open={open} onClose={onClose} title={title}>
-      <p className="text-sm leading-relaxed text-[#4E5E5B]">{description}</p>
+      <p className="text-sm leading-relaxed text-slate-600 dark:text-[#AEAEB2]">{description}</p>
       {requireReason && (
         <div className="mt-4 space-y-1.5">
-          <label className="block text-xs font-semibold text-[#3C4B48]">
-            {reasonLabel} <span className="text-[#C83A3A]">*</span>
+          <label className="block text-xs font-semibold text-slate-600 dark:text-[#AEAEB2]">
+            {reasonLabel} <span className="text-rose-500">*</span>
           </label>
           <textarea
             rows={3}
@@ -108,9 +109,9 @@ export const ConfirmDialog: React.FC<{
               setErr('');
             }}
             placeholder={reasonPlaceholder}
-            className="w-full rounded-xl border border-[#D5E0DD] bg-white px-3.5 py-2.5 text-sm text-[#202B29] focus:border-[#176B61] focus:outline-none focus:ring-2 focus:ring-[#DDF2ED]"
+            className="w-full rounded-[14px] border border-black/[0.08] bg-[#F2F2F7]/75 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-white"
           />
-          {err && <p className="text-xs font-medium text-[#C83A3A]">{err}</p>}
+          {err && <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{err}</p>}
         </div>
       )}
       <div className="mt-5 flex gap-2.5">

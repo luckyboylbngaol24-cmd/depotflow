@@ -36,7 +36,7 @@ export const WalletDetailPage: React.FC = () => {
     return (
       <AppShell title="Detail Wallet" showBack backTo="/wallets">
         <Card>
-          <p className="text-sm text-[#5B6B68]">Wallet tidak ditemukan...</p>
+          <p className="text-sm text-slate-500 dark:text-[#98989D]">Wallet tidak ditemukan...</p>
         </Card>
       </AppShell>
     );
@@ -47,16 +47,18 @@ export const WalletDetailPage: React.FC = () => {
   return (
     <AppShell title={wallet.name} subtitle={`Saldo awal: ${formatIDR(wallet.initial_balance)}`} showBack backTo="/wallets">
       <div className="space-y-4">
-        <Card className="space-y-3 bg-[#176B61] text-white">
+        <Card className="space-y-3 p-5">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-medium opacity-85">Saldo Saat Ini</p>
-            <Badge variant="teal" className="bg-white/20 text-white">
-              {wallet.type.toUpperCase()}
-            </Badge>
+            <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-[#98989D]">
+              Saldo Saat Ini
+            </p>
+            <Badge variant="teal">{wallet.type.toUpperCase()}</Badge>
           </div>
-          <p className="tabular-nums text-3xl font-extrabold">{formatIDR(wallet.current_balance)}</p>
+          <p className="tabular-nums text-[32px] font-bold leading-none tracking-[-0.03em] text-teal-600 dark:text-teal-400">
+            {formatIDR(wallet.current_balance)}
+          </p>
           {ledgerCheck && (
-            <div className="flex items-center gap-1.5 text-xs opacity-90">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
               <ShieldCheck className="h-4 w-4" />
               {ledgerCheck.matches
                 ? `Terverifikasi: saldo cocok dengan ledger (${formatIDR(ledgerCheck.expected)})`
@@ -83,22 +85,22 @@ export const WalletDetailPage: React.FC = () => {
           </Link>
         </div>
 
-        <Card className="divide-y divide-[#EEF2F1] p-0">
+        <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
           <div className="px-4 py-3">
-            <h2 className="text-sm font-bold text-[#202B29]">Riwayat Mutasi ({txs.length})</h2>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Riwayat Mutasi ({txs.length})</h2>
           </div>
           {txs.length === 0 ? (
-            <p className="px-4 py-6 text-center text-xs text-[#5B6B68]">Belum ada mutasi pada wallet ini.</p>
+            <p className="px-4 py-6 text-center text-xs text-slate-500 dark:text-[#98989D]">Belum ada mutasi pada wallet ini.</p>
           ) : (
             txs.map((tx) => {
               const isIn = tx.direction === 'in';
               return (
                 <div key={tx.id} className="flex items-center justify-between gap-3 px-4 py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-[#202B29]">{tx.description}</p>
-                    <p className="text-[11px] text-[#5B6B68]">{formatDateTimeWIB(tx.transaction_date)}</p>
+                    <p className="truncate text-xs font-bold text-slate-900 dark:text-[#F5F5F7]">{tx.description}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-[#98989D]">{formatDateTimeWIB(tx.transaction_date)}</p>
                   </div>
-                  <span className={`tabular-nums shrink-0 text-sm font-extrabold ${isIn ? 'text-[#168A5B]' : 'text-[#C83A3A]'}`}>
+                  <span className={`tabular-nums shrink-0 text-sm font-extrabold ${isIn ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                     {isIn ? '+' : '-'}
                     {formatIDR(tx.amount)}
                   </span>

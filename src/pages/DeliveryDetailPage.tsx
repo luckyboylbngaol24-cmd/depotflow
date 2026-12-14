@@ -57,7 +57,7 @@ export const DeliveryDetailPage: React.FC = () => {
     return (
       <AppShell title="Detail Pengantaran" showBack backTo="/deliveries">
         <Card>
-          <p className="text-sm text-[#5B6B68]">Pesanan tidak ditemukan...</p>
+          <p className="text-sm text-slate-500 dark:text-[#98989D]">Pesanan tidak ditemukan...</p>
         </Card>
       </AppShell>
     );
@@ -101,7 +101,7 @@ export const DeliveryDetailPage: React.FC = () => {
       <div className="space-y-4">
         <Card className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase text-[#5B6B68]">Status Pengantaran</span>
+            <span className="text-xs font-bold uppercase text-slate-500 dark:text-[#98989D]">Status Pengantaran</span>
             <Badge variant={order.status === 'completed' ? 'success' : order.status === 'cancelled' ? 'danger' : 'teal'}>
               {STATUS_OPTIONS.find((s) => s.id === order.status)?.label ?? order.status}
             </Badge>
@@ -147,7 +147,7 @@ export const DeliveryDetailPage: React.FC = () => {
 
         <Card>
           <form onSubmit={handleSave} className="space-y-3">
-            <h2 className="text-sm font-bold text-[#202B29]">Edit Informasi Pesanan</h2>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Edit Informasi Pesanan</h2>
             <Input
               label="Nama Pelanggan"
               required

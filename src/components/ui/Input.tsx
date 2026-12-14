@@ -9,6 +9,9 @@ interface FieldWrapperProps {
   children: React.ReactNode;
 }
 
+const INPUT_CLASS =
+  'min-h-[46px] w-full rounded-[14px] border border-black/[0.08] bg-[#F2F2F7]/75 px-3.5 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 disabled:opacity-55 dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-[#F5F5F7] dark:placeholder:text-[#8E8E93] dark:focus:border-teal-400 dark:focus:bg-[#1C1C1E]';
+
 export const FieldWrapper: React.FC<FieldWrapperProps> = ({
   label,
   error,
@@ -18,14 +21,14 @@ export const FieldWrapper: React.FC<FieldWrapperProps> = ({
 }) => (
   <div className="space-y-1.5">
     {label && (
-      <label className="block text-xs font-semibold text-[#3C4B48]">
+      <label className="block text-[12px] font-semibold text-slate-600 dark:text-[#AEAEB2]">
         {label}
-        {required && <span className="ml-0.5 text-[#C83A3A]">*</span>}
+        {required && <span className="ml-0.5 text-rose-500">*</span>}
       </label>
     )}
     {children}
-    {hint && !error && <p className="text-xs text-[#5B6B68]">{hint}</p>}
-    {error && <p className="text-xs font-medium text-[#C83A3A]">{error}</p>}
+    {hint && !error && <p className="text-[11.5px] text-slate-500 dark:text-[#8E8E93]">{hint}</p>}
+    {error && <p className="text-[11.5px] font-medium text-rose-600 dark:text-rose-400">{error}</p>}
   </div>
 );
 
@@ -40,8 +43,8 @@ export const Input: React.FC<InputProps> = ({ label, error, hint, className, req
     <input
       required={required}
       className={cn(
-        'min-h-[46px] w-full rounded-xl border border-[#D5E0DD] bg-white px-3.5 py-2.5 text-[#202B29] placeholder:text-[#8E9E9B] focus:border-[#176B61] focus:outline-none focus:ring-2 focus:ring-[#DDF2ED] disabled:bg-[#F3F6F5]',
-        error && 'border-[#C83A3A] focus:border-[#C83A3A] focus:ring-red-100',
+        INPUT_CLASS,
+        error && 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20',
         className,
       )}
       {...props}
@@ -77,7 +80,7 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
   return (
     <FieldWrapper label={label} error={error} hint={hint} required={required}>
       <div className="relative">
-        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#5B6B68]">
+        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-500 dark:text-[#8E8E93]">
           Rp
         </span>
         <input
@@ -92,8 +95,9 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
             onChange(digits ? Number.parseInt(digits, 10) : 0);
           }}
           className={cn(
-            'tabular-nums min-h-[46px] w-full rounded-xl border border-[#D5E0DD] bg-white pl-10 pr-3.5 py-2.5 font-semibold text-[#202B29] placeholder:font-normal placeholder:text-[#8E9E9B] focus:border-[#176B61] focus:outline-none focus:ring-2 focus:ring-[#DDF2ED] disabled:bg-[#F3F6F5]',
-            error && 'border-[#C83A3A]',
+            INPUT_CLASS,
+            'tabular-nums pl-10 font-semibold placeholder:font-normal',
+            error && 'border-rose-500',
           )}
         />
       </div>
@@ -119,11 +123,7 @@ export const Select: React.FC<SelectProps> = ({
   <FieldWrapper label={label} error={error} hint={hint} required={required}>
     <select
       required={required}
-      className={cn(
-        'min-h-[46px] w-full rounded-xl border border-[#D5E0DD] bg-white px-3.5 py-2.5 text-[#202B29] focus:border-[#176B61] focus:outline-none focus:ring-2 focus:ring-[#DDF2ED] disabled:bg-[#F3F6F5]',
-        error && 'border-[#C83A3A]',
-        className,
-      )}
+      className={cn(INPUT_CLASS, error && 'border-rose-500', className)}
       {...props}
     >
       {children}
@@ -149,8 +149,8 @@ export const Textarea: React.FC<TextareaProps> = ({
     <textarea
       required={required}
       className={cn(
-        'w-full rounded-xl border border-[#D5E0DD] bg-white px-3.5 py-2.5 text-[#202B29] placeholder:text-[#8E9E9B] focus:border-[#176B61] focus:outline-none focus:ring-2 focus:ring-[#DDF2ED]',
-        error && 'border-[#C83A3A]',
+        'w-full rounded-[14px] border border-black/[0.08] bg-[#F2F2F7]/75 px-3.5 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-[#F5F5F7] dark:placeholder:text-[#8E8E93] dark:focus:border-teal-400 dark:focus:bg-[#1C1C1E]',
+        error && 'border-rose-500',
         className,
       )}
       {...props}

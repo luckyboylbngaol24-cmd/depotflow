@@ -237,10 +237,10 @@ export const NewTransactionPage: React.FC = () => {
         {/* Jumlah Galon & Produk */}
         <Card className="space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wide text-[#5B6B68]">
+            <span className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#98989D]">
               Produk & Jumlah
             </span>
-            <span className="rounded-full bg-[#DDF2ED] px-2.5 py-0.5 text-xs font-semibold text-[#176B61]">
+            <span className="rounded-full bg-teal-500/12 dark:bg-teal-400/15 px-2.5 py-0.5 text-xs font-semibold text-teal-600 dark:text-teal-400">
               Stok Isi: {filledStock} galon
             </span>
           </div>
@@ -263,11 +263,11 @@ export const NewTransactionPage: React.FC = () => {
             </Select>
           )}
 
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#F4F8F7] p-3">
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] p-3">
             <button
               type="button"
               onClick={() => handleQtyChange(quantity - 1)}
-              className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#D5E0DD] bg-white text-[#202B29] active:scale-95"
+              className="flex h-12 w-12 items-center justify-center rounded-xl border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-[#F5F5F7] active:scale-95"
               aria-label="Kurangi galon"
             >
               <Minus className="h-5 w-5" />
@@ -278,17 +278,17 @@ export const NewTransactionPage: React.FC = () => {
                 min={1}
                 value={quantity}
                 onChange={(e) => handleQtyChange(Number(e.target.value) || 1)}
-                className="tabular-nums w-24 bg-transparent text-center text-3xl font-extrabold text-[#176B61] focus:outline-none"
+                className="tabular-nums w-24 bg-transparent text-center text-3xl font-extrabold text-teal-600 dark:text-teal-400 focus:outline-none"
                 aria-label="Jumlah galon"
               />
-              <p className="text-xs font-medium text-[#5B6B68]">
+              <p className="text-xs font-medium text-slate-500 dark:text-[#98989D]">
                 {selectedProduct?.unit || 'galon'}
               </p>
             </div>
             <button
               type="button"
               onClick={() => handleQtyChange(quantity + 1)}
-              className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#176B61] text-white active:scale-95"
+              className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E] active:scale-95"
               aria-label="Tambah galon"
             >
               <Plus className="h-5 w-5" />
@@ -304,8 +304,8 @@ export const NewTransactionPage: React.FC = () => {
                 className={cn(
                   'min-h-[38px] min-w-[52px] shrink-0 rounded-xl border px-3 text-xs font-bold transition-colors',
                   quantity === q
-                    ? 'border-[#176B61] bg-[#DDF2ED] text-[#176B61]'
-                    : 'border-[#DCE6E3] bg-white text-[#4E5E5B]',
+                    ? 'border-teal-600 dark:border-teal-400 bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300'
+                    : 'border-black/[0.08] dark:border-white/[0.12] bg-white text-slate-600 dark:bg-[#2C2C2E] dark:text-[#AEAEB2]',
                 )}
               >
                 {q}
@@ -318,40 +318,40 @@ export const NewTransactionPage: React.FC = () => {
             <CurrencyInput label="Diskon (Opsional)" value={discount} onChange={setDiscount} />
           </div>
 
-          <div className="flex items-center justify-between rounded-xl bg-[#176B61] px-4 py-3 text-white">
+          <div className="flex items-center justify-between rounded-2xl bg-teal-500/12 px-4 py-3 text-teal-800 dark:bg-teal-400/15 dark:text-teal-200">
             <div>
-              <p className="text-[11px] font-medium opacity-85">Total Penjualan (Omzet)</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wide opacity-85">Total Penjualan (Omzet)</p>
               <p className="text-xs opacity-80">
                 Subtotal {formatIDR(subtotal)} {discount > 0 ? `- Diskon ${formatIDR(discount)}` : ''}
               </p>
             </div>
-            <p className="tabular-nums text-xl font-extrabold">{formatIDR(totalAmount)}</p>
+            <p className="tabular-nums text-xl font-extrabold text-teal-700 dark:text-teal-300">{formatIDR(totalAmount)}</p>
           </div>
         </Card>
 
         {/* Pilih Pelanggan */}
         <Card className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wide text-[#5B6B68]">
+            <span className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#98989D]">
               Pelanggan
             </span>
             <button
               type="button"
               onClick={() => navigate('/customers/new')}
-              className="text-xs font-semibold text-[#176B61] hover:underline"
+              className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline"
             >
               + Tambah Pelanggan
             </button>
           </div>
 
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A8A87]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#8E8E93]" />
             <input
               type="text"
               value={customerQuery}
               onChange={(e) => setCustomerQuery(e.target.value)}
               placeholder="Cari nama atau nomor WA pelanggan..."
-              className="min-h-[42px] w-full rounded-xl border border-[#D5E0DD] bg-white pl-9 pr-3 text-sm focus:border-[#176B61] focus:outline-none"
+              className="min-h-[42px] w-full rounded-xl border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] pl-9 pr-3 text-sm focus:border-teal-600 dark:border-teal-400 focus:outline-none"
             />
           </div>
 
@@ -369,7 +369,7 @@ export const NewTransactionPage: React.FC = () => {
           </Select>
 
           {customerId && (
-            <p className="flex items-center gap-1.5 text-xs font-medium text-[#176B61]">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-teal-600 dark:text-teal-400">
               <UserCheck className="h-3.5 w-3.5" />
               Terpilih: {customers.find((c) => c.id === customerId)?.name}
             </p>
@@ -378,7 +378,7 @@ export const NewTransactionPage: React.FC = () => {
 
         {/* Metode Pembayaran & Nominal */}
         <Card className="space-y-3.5">
-          <span className="block text-xs font-bold uppercase tracking-wide text-[#5B6B68]">
+          <span className="block text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#98989D]">
             Pembayaran
           </span>
 
@@ -393,8 +393,8 @@ export const NewTransactionPage: React.FC = () => {
                   className={cn(
                     'flex min-h-[44px] items-center justify-center rounded-xl border px-3 py-2 text-xs font-bold transition-colors',
                     active
-                      ? 'border-[#176B61] bg-[#DDF2ED] text-[#176B61]'
-                      : 'border-[#DCE6E3] bg-white text-[#4E5E5B]',
+                      ? 'border-teal-600 dark:border-teal-400 bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300'
+                      : 'border-black/[0.08] dark:border-white/[0.12] bg-white text-slate-600 dark:bg-[#2C2C2E] dark:text-[#AEAEB2]',
                   )}
                 >
                   {m.label}
@@ -427,17 +427,17 @@ export const NewTransactionPage: React.FC = () => {
             </Select>
           )}
 
-          <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F4F8F7] p-3 text-xs">
+          <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] p-3 text-xs">
             <div>
-              <p className="text-[#5B6B68]">Uang Diterima</p>
-              <p className="tabular-nums text-sm font-extrabold text-[#168A5B]">{formatIDR(effectivePaid)}</p>
+              <p className="text-slate-500 dark:text-[#98989D]">Uang Diterima</p>
+              <p className="tabular-nums text-sm font-extrabold text-emerald-600 dark:text-emerald-400">{formatIDR(effectivePaid)}</p>
             </div>
             <div className="text-right">
-              <p className="text-[#5B6B68]">Sisa Utang / Piutang</p>
+              <p className="text-slate-500 dark:text-[#98989D]">Sisa Utang / Piutang</p>
               <p
                 className={cn(
                   'tabular-nums text-sm font-extrabold',
-                  remainingDebt > 0 ? 'text-[#C83A3A]' : 'text-[#202B29]',
+                  remainingDebt > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-[#F5F5F7]',
                 )}
               >
                 {formatIDR(remainingDebt)}
@@ -446,8 +446,8 @@ export const NewTransactionPage: React.FC = () => {
           </div>
 
           {remainingDebt > 0 && (
-            <div className="space-y-2.5 border-t border-[#EEF2F1] pt-3">
-              <label className="block text-xs font-semibold text-[#3C4B48]">Jatuh Tempo Piutang</label>
+            <div className="space-y-2.5 border-t border-black/[0.06] dark:border-white/[0.08] pt-3">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5EA]">Jatuh Tempo Piutang</label>
               <div className="no-scrollbar flex flex-wrap gap-1.5">
                 {DUE_PRESETS.map((p) => (
                   <button
@@ -457,8 +457,8 @@ export const NewTransactionPage: React.FC = () => {
                     className={cn(
                       'rounded-full border px-3 py-1.5 text-xs font-semibold',
                       duePreset === p.id
-                        ? 'border-[#176B61] bg-[#176B61] text-white'
-                        : 'border-[#DCE6E3] bg-white text-[#4E5E5B]',
+                        ? 'border-teal-600 dark:border-teal-400 bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E]'
+                        : 'border-black/[0.08] dark:border-white/[0.12] bg-white text-slate-600 dark:bg-[#2C2C2E] dark:text-[#AEAEB2]',
                     )}
                   >
                     {p.label}
@@ -496,17 +496,17 @@ export const NewTransactionPage: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="flex items-center gap-2.5 text-xs font-medium text-[#3C4B48]">
+            <label className="flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-[#E5E5EA]">
               <input
                 type="checkbox"
                 checked={deductFilled}
                 onChange={(e) => setDeductFilled(e.target.checked)}
-                className="h-4 w-4 accent-[#176B61]"
+                className="h-4 w-4 accent-teal-600 dark:accent-teal-400"
               />
               Kurangi stok galon isi ({quantity} galon) secara otomatis
             </label>
             {deductFilled && filledStock < quantity && (
-              <label className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs font-medium text-amber-900">
+              <label className="flex items-center gap-2.5 rounded-xl border border-amber-500/25 dark:border-amber-400/25 bg-amber-500/12 dark:bg-amber-400/15 p-2.5 text-xs font-medium text-amber-800 dark:text-amber-200">
                 <input
                   type="checkbox"
                   checked={allowNegativeStock}

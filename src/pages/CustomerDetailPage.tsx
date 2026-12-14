@@ -47,7 +47,7 @@ export const CustomerDetailPage: React.FC = () => {
     return (
       <AppShell title="Detail Pelanggan" showBack backTo="/customers">
         <Card>
-          <p className="text-sm text-[#5B6B68]">Pelanggan tidak ditemukan...</p>
+          <p className="text-sm text-slate-500 dark:text-[#98989D]">Pelanggan tidak ditemukan...</p>
         </Card>
       </AppShell>
     );
@@ -111,32 +111,32 @@ export const CustomerDetailPage: React.FC = () => {
         <Card className="space-y-3">
           <div className="flex items-start justify-between">
             <div className="space-y-1 text-sm">
-              <p className="text-xs font-semibold text-[#5B6B68]">WhatsApp & Alamat</p>
-              <p className="font-bold text-[#202B29]">{formatPhoneDisplay(customer.phone)}</p>
-              <p className="text-xs text-[#4E5E5B]">{customer.address || 'Alamat belum diisi'}</p>
-              {customer.notes && <p className="text-xs italic text-[#5B6B68]">Catatan: {customer.notes}</p>}
+              <p className="text-xs font-semibold text-slate-500 dark:text-[#98989D]">WhatsApp & Alamat</p>
+              <p className="font-bold text-slate-900 dark:text-[#F5F5F7]">{formatPhoneDisplay(customer.phone)}</p>
+              <p className="text-xs text-slate-600 dark:text-[#AEAEB2]">{customer.address || 'Alamat belum diisi'}</p>
+              {customer.notes && <p className="text-xs italic text-slate-500 dark:text-[#98989D]">Catatan: {customer.notes}</p>}
             </div>
             <Badge variant={customer.is_active ? 'teal' : 'neutral'}>
               {customer.is_active ? 'Aktif' : 'Nonaktif'}
             </Badge>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 border-t border-[#EEF2F1] pt-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 border-t border-black/[0.06] dark:border-white/[0.08] pt-3 sm:grid-cols-4">
             <div>
-              <p className="text-[11px] text-[#5B6B68]">Total Transaksi</p>
+              <p className="text-[11px] text-slate-500 dark:text-[#98989D]">Total Transaksi</p>
               <p className="tabular-nums text-sm font-extrabold">{validSales.length}</p>
             </div>
             <div>
-              <p className="text-[11px] text-[#5B6B68]">Total Pembelian</p>
+              <p className="text-[11px] text-slate-500 dark:text-[#98989D]">Total Pembelian</p>
               <p className="tabular-nums text-sm font-extrabold">{formatIDR(totalPurchases)}</p>
             </div>
             <div>
-              <p className="text-[11px] text-[#5B6B68]">Total Pembayaran</p>
-              <p className="tabular-nums text-sm font-extrabold text-[#168A5B]">{formatIDR(totalPayments)}</p>
+              <p className="text-[11px] text-slate-500 dark:text-[#98989D]">Total Pembayaran</p>
+              <p className="tabular-nums text-sm font-extrabold text-emerald-600 dark:text-emerald-400">{formatIDR(totalPayments)}</p>
             </div>
             <div>
-              <p className="text-[11px] text-[#5B6B68]">Sisa Piutang</p>
-              <p className="tabular-nums text-sm font-extrabold text-[#C83A3A]">{formatIDR(outstandingBalance)}</p>
+              <p className="text-[11px] text-slate-500 dark:text-[#98989D]">Sisa Piutang</p>
+              <p className="tabular-nums text-sm font-extrabold text-rose-600 dark:text-rose-400">{formatIDR(outstandingBalance)}</p>
             </div>
           </div>
 
@@ -159,7 +159,7 @@ export const CustomerDetailPage: React.FC = () => {
         {/* Tagihan Belum Lunas */}
         <Card className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#202B29]">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
               Tagihan Belum Lunas ({unpaidReceivables.length})
             </h2>
             {unpaidReceivables.length > 0 && (
@@ -169,20 +169,20 @@ export const CustomerDetailPage: React.FC = () => {
             )}
           </div>
           {unpaidReceivables.length === 0 ? (
-            <p className="text-xs text-[#5B6B68]">Tidak ada tagihan yang belum lunas.</p>
+            <p className="text-xs text-slate-500 dark:text-[#98989D]">Tidak ada tagihan yang belum lunas.</p>
           ) : (
-            <div className="divide-y divide-[#EEF2F1]">
+            <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
               {unpaidReceivables.map((r) => (
                 <Link
                   key={r.id}
                   to={`/receivables/${r.id}`}
-                  className="flex items-center justify-between py-2.5 text-sm hover:bg-[#F7FAF9]"
+                  className="flex items-center justify-between py-2.5 text-sm hover:bg-black/[0.03] dark:bg-white dark:bg-[#1C1C1E]/[0.04]"
                 >
                   <div>
-                    <p className="font-semibold text-[#202B29]">
+                    <p className="font-semibold text-slate-900 dark:text-[#F5F5F7]">
                       Sisa {formatIDR(r.outstanding_amount)}
                     </p>
-                    <p className="text-xs text-[#5B6B68]">
+                    <p className="text-xs text-slate-500 dark:text-[#98989D]">
                       Jatuh tempo: {r.due_date ? formatDateDDMMYYYY(r.due_date) : 'Tanpa jatuh tempo'}
                     </p>
                   </div>
@@ -197,11 +197,11 @@ export const CustomerDetailPage: React.FC = () => {
 
         {/* Riwayat Transaksi */}
         <Card className="space-y-2">
-          <h2 className="text-sm font-bold text-[#202B29]">Riwayat Transaksi ({sales.length})</h2>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Riwayat Transaksi ({sales.length})</h2>
           {sales.length === 0 ? (
-            <p className="text-xs text-[#5B6B68]">Belum ada transaksi.</p>
+            <p className="text-xs text-slate-500 dark:text-[#98989D]">Belum ada transaksi.</p>
           ) : (
-            <div className="divide-y divide-[#EEF2F1]">
+            <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
               {sales.slice(0, 10).map((s) => (
                 <Link
                   key={s.id}
@@ -209,14 +209,14 @@ export const CustomerDetailPage: React.FC = () => {
                   className="flex items-center justify-between py-2 text-xs"
                 >
                   <div>
-                    <p className="font-semibold text-[#202B29]">{s.invoice_number}</p>
-                    <p className="text-[#5B6B68]">{formatDateDDMMYYYY(s.transaction_date)}</p>
+                    <p className="font-semibold text-slate-900 dark:text-[#F5F5F7]">{s.invoice_number}</p>
+                    <p className="text-slate-500 dark:text-[#98989D]">{formatDateDDMMYYYY(s.transaction_date)}</p>
                   </div>
                   <div className="text-right">
-                    <p className={`tabular-nums font-bold ${s.status === 'void' ? 'line-through text-[#8E9E9B]' : ''}`}>
+                    <p className={`tabular-nums font-bold ${s.status === 'void' ? 'line-through text-slate-400 dark:text-[#636366]' : ''}`}>
                       {formatIDR(s.total_amount)}
                     </p>
-                    <p className="text-[11px] text-[#5B6B68]">
+                    <p className="text-[11px] text-slate-500 dark:text-[#98989D]">
                       {s.status === 'void' ? 'Void' : `Bayar ${formatIDR(s.paid_amount)}`}
                     </p>
                   </div>
@@ -228,18 +228,18 @@ export const CustomerDetailPage: React.FC = () => {
 
         {/* Riwayat Pembayaran */}
         <Card className="space-y-2">
-          <h2 className="text-sm font-bold text-[#202B29]">Riwayat Pembayaran ({payments.length})</h2>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Riwayat Pembayaran ({payments.length})</h2>
           {payments.length === 0 ? (
-            <p className="text-xs text-[#5B6B68]">Belum ada pembayaran tercatat.</p>
+            <p className="text-xs text-slate-500 dark:text-[#98989D]">Belum ada pembayaran tercatat.</p>
           ) : (
-            <div className="divide-y divide-[#EEF2F1]">
+            <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
               {payments.slice(0, 10).map((p) => (
                 <div key={p.id} className="flex items-center justify-between py-2 text-xs">
                   <div>
-                    <p className="font-semibold text-[#202B29]">{formatDateDDMMYYYY(p.payment_date)}</p>
-                    <p className="text-[#5B6B68]">{p.notes || p.payment_method}</p>
+                    <p className="font-semibold text-slate-900 dark:text-[#F5F5F7]">{formatDateDDMMYYYY(p.payment_date)}</p>
+                    <p className="text-slate-500 dark:text-[#98989D]">{p.notes || p.payment_method}</p>
                   </div>
-                  <span className="tabular-nums font-bold text-[#168A5B]">{formatIDR(p.amount)}</span>
+                  <span className="tabular-nums font-bold text-emerald-600 dark:text-emerald-400">{formatIDR(p.amount)}</span>
                 </div>
               ))}
             </div>

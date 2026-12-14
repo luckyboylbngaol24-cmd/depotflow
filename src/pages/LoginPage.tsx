@@ -52,32 +52,32 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#F7F9F8] px-4 py-8 safe-top safe-bottom">
+    <div className="flex min-h-dvh flex-col justify-center bg-[#F2F2F7] px-4 py-8 safe-top safe-bottom dark:bg-black">
       <div className="mx-auto w-full max-w-md space-y-5">
         <div className="flex flex-col items-center text-center">
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#176B61] text-white shadow-sm">
+          <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-[20px] bg-teal-600 text-white shadow-[0_12px_28px_-6px_rgba(13,148,136,0.45)] dark:bg-teal-500 dark:text-[#04211E]">
             <Droplets className="h-8 w-8" />
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#202B29]">DepotFlow</h1>
-          <p className="mt-1 text-sm text-[#5B6B68]">Sistem Manajemen Depot Air Isi Ulang</p>
+          <h1 className="text-2xl font-bold tracking-[-0.03em] text-slate-900 dark:text-white">DepotFlow</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-[#98989D]">Sistem Manajemen Depot Air Isi Ulang</p>
         </div>
 
         <Card className="p-5">
           {!isSupabaseConfigured && (
-            <div className="mb-4 rounded-xl border border-[#DCEAE7] bg-[#F2FBF9] p-3 text-xs leading-relaxed text-[#176B61]">
-              <strong>Mode Penyimpanan Lokal:</strong> Variabel koneksi Supabase belum diisi di <code>.env</code>. Data tersimpan aman di perangkat (IndexedDB) dan antrean sinkronisasi siap dikirim begitu cloud terhubung.
+            <div className="mb-4 rounded-2xl bg-teal-500/10 p-3 text-xs leading-relaxed text-teal-800 dark:bg-teal-400/12 dark:text-teal-300">
+              <strong>Mode Penyimpanan Lokal:</strong> Variabel koneksi Supabase belum diisi di <code>.env</code>. Data tersimpan aman di perangkat (IndexedDB) dan siap sinkron begitu cloud terhubung.
             </div>
           )}
 
           {error && (
-            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-[#C83A3A]">
+            <div className="mb-4 rounded-2xl bg-rose-500/12 p-3 text-xs font-medium text-rose-700 dark:text-rose-300">
               {error}
             </div>
           )}
 
           {resetMode ? (
             <form onSubmit={handleReset} className="space-y-4">
-              <h2 className="text-base font-bold text-[#202B29]">Reset Kata Sandi</h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">Reset Kata Sandi</h2>
               <Input
                 label="Email Pemilik"
                 type="email"
@@ -97,8 +97,10 @@ export const LoginPage: React.FC = () => {
           ) : (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <h2 className="text-base font-bold text-[#202B29]">Masuk Pemilik Depot</h2>
-                <p className="text-xs text-[#5B6B68]">Satu akun pemilik untuk akses seluruh data usaha.</p>
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">Masuk Pemilik Depot</h2>
+                <p className="text-xs text-slate-500 dark:text-[#98989D]">
+                  Satu akun pemilik untuk akses seluruh data usaha.
+                </p>
               </div>
               <Input
                 label="Email"
@@ -126,12 +128,12 @@ export const LoginPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setResetMode(true)}
-                  className="font-semibold text-[#176B61] hover:underline"
+                  className="font-semibold text-teal-600 hover:underline dark:text-teal-400"
                 >
                   Lupa kata sandi?
                 </button>
                 {!hasAccount && (
-                  <Link to="/setup" className="font-semibold text-[#176B61] hover:underline">
+                  <Link to="/setup" className="font-semibold text-teal-600 hover:underline dark:text-teal-400">
                     Setup Awal Pemilik &rarr;
                   </Link>
                 )}

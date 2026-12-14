@@ -8,10 +8,7 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 }) => {
   return (
     <div
-      className={cn(
-        'rounded-2xl border border-[#E3EAE8] bg-white p-4 shadow-[0_1px_3px_rgba(23,107,97,0.04)]',
-        className,
-      )}
+      className={cn('ios-card rounded-[22px] p-4 text-slate-900 dark:text-[#F5F5F7]', className)}
       {...props}
     >
       {children}
@@ -24,10 +21,12 @@ export const SectionHeader: React.FC<{
   subtitle?: string;
   action?: React.ReactNode;
 }> = ({ title, subtitle, action }) => (
-  <div className="mb-3 flex items-center justify-between gap-2">
+  <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
     <div>
-      <h2 className="text-sm font-bold tracking-tight text-[#202B29]">{title}</h2>
-      {subtitle && <p className="text-xs text-[#5B6B68]">{subtitle}</p>}
+      <h2 className="text-[13px] font-semibold uppercase tracking-[0.05em] text-slate-500 dark:text-[#98989D]">
+        {title}
+      </h2>
+      {subtitle && <p className="mt-0.5 text-[12px] text-slate-500 dark:text-[#8E8E93]">{subtitle}</p>}
     </div>
     {action}
   </div>

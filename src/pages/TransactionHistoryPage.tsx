@@ -86,19 +86,19 @@ export const TransactionHistoryPage: React.FC = () => {
 
         <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A8A87]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#8E8E93]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari nomor invoice atau nama pelanggan..."
-              className="min-h-[44px] w-full rounded-xl border border-[#D5E0DD] bg-white pl-9 pr-3 text-sm focus:border-[#176B61] focus:outline-none"
+              className="min-h-[44px] w-full rounded-xl border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] pl-9 pr-3 text-sm focus:border-teal-600 dark:border-teal-400 focus:outline-none"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | 'completed' | 'void')}
-            className="min-h-[44px] rounded-xl border border-[#D5E0DD] bg-white px-3 text-sm font-medium text-[#202B29]"
+            className="min-h-[44px] rounded-xl border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] px-3 text-sm font-medium text-slate-900 dark:text-[#F5F5F7]"
           >
             <option value="all">Semua Status</option>
             <option value="completed">Valid / Selesai</option>
@@ -106,14 +106,14 @@ export const TransactionHistoryPage: React.FC = () => {
           </select>
         </div>
 
-        <Card className="flex items-center justify-between bg-[#F2FBF9]">
+        <Card className="flex items-center justify-between bg-teal-500/10 dark:bg-teal-400/12">
           <div>
-            <p className="text-xs font-medium text-[#5B6B68]">Omzet Periode Terpilih</p>
-            <p className="tabular-nums text-lg font-extrabold text-[#176B61]">{formatIDR(validTotal)}</p>
+            <p className="text-xs font-medium text-slate-500 dark:text-[#98989D]">Omzet Periode Terpilih</p>
+            <p className="tabular-nums text-lg font-extrabold text-teal-600 dark:text-teal-400">{formatIDR(validTotal)}</p>
           </div>
           <div className="text-right">
-            <p className="text-xs font-medium text-[#5B6B68]">Jumlah Transaksi</p>
-            <p className="tabular-nums text-base font-bold text-[#202B29]">{filtered.length}</p>
+            <p className="text-xs font-medium text-slate-500 dark:text-[#98989D]">Jumlah Transaksi</p>
+            <p className="tabular-nums text-base font-bold text-slate-900 dark:text-[#F5F5F7]">{filtered.length}</p>
           </div>
         </Card>
 
@@ -139,11 +139,11 @@ export const TransactionHistoryPage: React.FC = () => {
 
               return (
                 <Link key={s.id} to={`/transactions/${s.id}`} className="block">
-                  <Card className="transition-colors hover:border-[#B6D7D1]">
+                  <Card className="transition-colors hover:border-teal-500/30 dark:border-teal-400/30">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="truncate text-sm font-bold text-[#202B29]">{custName}</span>
+                          <span className="truncate text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">{custName}</span>
                           {s.status === 'void' ? (
                             <Badge variant="danger">Void</Badge>
                           ) : unpaid > 0 ? (
@@ -152,23 +152,23 @@ export const TransactionHistoryPage: React.FC = () => {
                             <Badge variant="success">Lunas</Badge>
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs text-[#5B6B68]">
+                        <p className="mt-0.5 text-xs text-slate-500 dark:text-[#98989D]">
                           {s.invoice_number} · {qty} galon · {METHOD_LABEL[s.payment_method] ?? s.payment_method}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#7A8A87]">
+                        <p className="mt-0.5 text-[11px] text-slate-400 dark:text-[#8E8E93]">
                           {formatDateTimeWIB(s.transaction_date)}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
                         <p
                           className={`tabular-nums text-sm font-extrabold ${
-                            s.status === 'void' ? 'line-through text-[#8E9E9B]' : 'text-[#202B29]'
+                            s.status === 'void' ? 'line-through text-slate-400 dark:text-[#636366]' : 'text-slate-900 dark:text-[#F5F5F7]'
                           }`}
                         >
                           {formatIDR(s.total_amount)}
                         </p>
                         {s.paid_amount > 0 && s.paid_amount < s.total_amount && s.status !== 'void' && (
-                          <p className="tabular-nums text-[11px] font-medium text-[#168A5B]">
+                          <p className="tabular-nums text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                             Bayar {formatIDR(s.paid_amount)}
                           </p>
                         )}

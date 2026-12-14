@@ -11,24 +11,30 @@ import {
   YAxis,
 } from 'recharts';
 import type { DailySeriesPoint } from '../../domain/finance';
+import { useTheme } from '../../hooks/useTheme';
 import { formatCompactIDR, formatIDR } from '../../lib/format';
 
 export const Sales7DayChart: React.FC<{ data: DailySeriesPoint[] }> = ({ data }) => {
+  const { isDark } = useTheme();
+  const accent = isDark ? '#2DD4BF' : '#0D9488';
+  const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)';
+  const tickColor = isDark ? '#98989D' : '#636366';
+
   return (
     <div className="h-52 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
           <defs>
-            <linearGradient id="depotTealFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#176B61" stopOpacity={0.22} />
-              <stop offset="95%" stopColor="#176B61" stopOpacity={0.02} />
+            <linearGradient id="iosTealArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor={accent} stopOpacity={0.28} />
+              <stop offset="95%" stopColor={accent} stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E8EFED" vertical={false} />
-          <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#5B6B68' }} tickLine={false} axisLine={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+          <XAxis dataKey="label" tick={{ fontSize: 11, fill: tickColor }} tickLine={false} axisLine={false} />
           <YAxis
             tickFormatter={(v) => formatCompactIDR(Number(v)).replace('Rp', '')}
-            tick={{ fontSize: 11, fill: '#5B6B68' }}
+            tick={{ fontSize: 11, fill: tickColor }}
             tickLine={false}
             axisLine={false}
           />
@@ -38,17 +44,19 @@ export const Sales7DayChart: React.FC<{ data: DailySeriesPoint[] }> = ({ data })
               name === 'omzet' ? 'Omzet' : 'Galon',
             ]}
             contentStyle={{
-              borderRadius: '12px',
-              border: '1px solid #E3EAE8',
+              backgroundColor: isDark ? '#1C1C1E' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)',
+              borderRadius: '14px',
+              color: isDark ? '#F5F5F7' : '#0F172A',
               fontSize: '12px',
             }}
           />
           <Area
             type="monotone"
             dataKey="omzet"
-            stroke="#176B61"
+            stroke={accent}
             strokeWidth={2.5}
-            fill="url(#depotTealFill)"
+            fill="url(#iosTealArea)"
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -57,15 +65,19 @@ export const Sales7DayChart: React.FC<{ data: DailySeriesPoint[] }> = ({ data })
 };
 
 export const IncomeExpenseChart: React.FC<{ data: DailySeriesPoint[] }> = ({ data }) => {
+  const { isDark } = useTheme();
+  const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)';
+  const tickColor = isDark ? '#98989D' : '#636366';
+
   return (
     <div className="h-52 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E8EFED" vertical={false} />
-          <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#5B6B68' }} tickLine={false} axisLine={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+          <XAxis dataKey="label" tick={{ fontSize: 11, fill: tickColor }} tickLine={false} axisLine={false} />
           <YAxis
             tickFormatter={(v) => formatCompactIDR(Number(v)).replace('Rp', '')}
-            tick={{ fontSize: 11, fill: '#5B6B68' }}
+            tick={{ fontSize: 11, fill: tickColor }}
             tickLine={false}
             axisLine={false}
           />
@@ -75,13 +87,15 @@ export const IncomeExpenseChart: React.FC<{ data: DailySeriesPoint[] }> = ({ dat
               name === 'uangMasuk' ? 'Uang Masuk' : 'Pengeluaran',
             ]}
             contentStyle={{
-              borderRadius: '12px',
-              border: '1px solid #E3EAE8',
+              backgroundColor: isDark ? '#1C1C1E' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)',
+              borderRadius: '14px',
+              color: isDark ? '#F5F5F7' : '#0F172A',
               fontSize: '12px',
             }}
           />
-          <Bar dataKey="uangMasuk" fill="#176B61" radius={[6, 6, 0, 0]} maxBarSize={20} />
-          <Bar dataKey="pengeluaran" fill="#D97757" radius={[6, 6, 0, 0]} maxBarSize={20} />
+          <Bar dataKey="uangMasuk" fill={isDark ? '#34D399' : '#059669'} radius={[6, 6, 0, 0]} maxBarSize={20} />
+          <Bar dataKey="pengeluaran" fill={isDark ? '#FB7185' : '#E11D48'} radius={[6, 6, 0, 0]} maxBarSize={20} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -96,15 +110,19 @@ export interface MonthlyChartPoint {
 }
 
 export const MonthlySummaryChart: React.FC<{ data: MonthlyChartPoint[] }> = ({ data }) => {
+  const { isDark } = useTheme();
+  const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)';
+  const tickColor = isDark ? '#98989D' : '#636366';
+
   return (
     <div className="h-52 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E8EFED" vertical={false} />
-          <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#5B6B68' }} tickLine={false} axisLine={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+          <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: tickColor }} tickLine={false} axisLine={false} />
           <YAxis
             tickFormatter={(v) => formatCompactIDR(Number(v)).replace('Rp', '')}
-            tick={{ fontSize: 11, fill: '#5B6B68' }}
+            tick={{ fontSize: 11, fill: tickColor }}
             tickLine={false}
             axisLine={false}
           />
@@ -114,14 +132,16 @@ export const MonthlySummaryChart: React.FC<{ data: MonthlyChartPoint[] }> = ({ d
               name === 'omzet' ? 'Omzet' : name === 'pengeluaran' ? 'Pengeluaran' : 'Est. Laba',
             ]}
             contentStyle={{
-              borderRadius: '12px',
-              border: '1px solid #E3EAE8',
+              backgroundColor: isDark ? '#1C1C1E' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)',
+              borderRadius: '14px',
+              color: isDark ? '#F5F5F7' : '#0F172A',
               fontSize: '12px',
             }}
           />
-          <Bar dataKey="omzet" fill="#176B61" radius={[6, 6, 0, 0]} maxBarSize={22} />
-          <Bar dataKey="pengeluaran" fill="#D97757" radius={[6, 6, 0, 0]} maxBarSize={22} />
-          <Bar dataKey="estimasiLaba" fill="#4BA396" radius={[6, 6, 0, 0]} maxBarSize={22} />
+          <Bar dataKey="omzet" fill={isDark ? '#2DD4BF' : '#0D9488'} radius={[6, 6, 0, 0]} maxBarSize={20} />
+          <Bar dataKey="pengeluaran" fill={isDark ? '#FB7185' : '#E11D48'} radius={[6, 6, 0, 0]} maxBarSize={20} />
+          <Bar dataKey="estimasiLaba" fill={isDark ? '#38BDF8' : '#0284C7'} radius={[6, 6, 0, 0]} maxBarSize={20} />
         </BarChart>
       </ResponsiveContainer>
     </div>

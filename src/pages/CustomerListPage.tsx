@@ -93,13 +93,13 @@ export const CustomerListPage: React.FC = () => {
         </div>
 
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A8A87]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#8E8E93]" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari nama, nomor WhatsApp, atau alamat..."
-            className="min-h-[44px] w-full rounded-xl border border-[#D5E0DD] bg-white pl-9 pr-3 text-sm focus:border-[#176B61] focus:outline-none"
+            className="min-h-[44px] w-full rounded-xl border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] pl-9 pr-3 text-sm focus:border-teal-600 dark:border-teal-400 focus:outline-none"
           />
         </div>
 
@@ -107,7 +107,7 @@ export const CustomerListPage: React.FC = () => {
           <select
             value={filterMode}
             onChange={(e) => setFilterMode(e.target.value as 'all' | 'with_debt' | 'inactive')}
-            className="min-h-[40px] rounded-xl border border-[#D5E0DD] bg-white px-3 text-xs font-semibold text-[#202B29]"
+            className="min-h-[40px] rounded-xl border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] px-3 text-xs font-semibold text-slate-900 dark:text-[#F5F5F7]"
           >
             <option value="all">Pelanggan Aktif</option>
             <option value="with_debt">Punya Piutang</option>
@@ -116,7 +116,7 @@ export const CustomerListPage: React.FC = () => {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'debt_desc' | 'name_asc' | 'purchase_desc')}
-            className="min-h-[40px] rounded-xl border border-[#D5E0DD] bg-white px-3 text-xs font-semibold text-[#202B29]"
+            className="min-h-[40px] rounded-xl border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] px-3 text-xs font-semibold text-slate-900 dark:text-[#F5F5F7]"
           >
             <option value="debt_desc">Urut: Piutang Terbesar</option>
             <option value="name_asc">Urut: Nama A-Z</option>
@@ -143,16 +143,16 @@ export const CustomerListPage: React.FC = () => {
                 <Card key={c.id} className="flex items-center justify-between gap-3">
                   <Link to={`/customers/${c.id}`} className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-sm font-bold text-[#202B29]">{c.name}</span>
+                      <span className="truncate text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">{c.name}</span>
                       {!c.is_active && <Badge variant="neutral">Nonaktif</Badge>}
                       {c.outstandingDebt > 0 && (
                         <Badge variant="danger">Utang {formatIDR(c.outstandingDebt)}</Badge>
                       )}
                     </div>
-                    <p className="mt-0.5 truncate text-xs text-[#5B6B68]">
+                    <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-[#98989D]">
                       {c.phone || 'Tanpa WA'} {c.address ? `· ${c.address}` : ''}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#7A8A87]">
+                    <p className="mt-0.5 text-[11px] text-slate-400 dark:text-[#8E8E93]">
                       Total beli {formatIDR(c.totalPurchases)}
                     </p>
                   </Link>
@@ -161,7 +161,7 @@ export const CustomerListPage: React.FC = () => {
                       href={`https://wa.me/${waNum}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#DDF2ED] text-[#176B61] hover:bg-[#CBEBE3]"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300 hover:bg-teal-500/20"
                       aria-label={`Chat WhatsApp ${c.name}`}
                     >
                       <MessageCircle className="h-4.5 w-4.5" />

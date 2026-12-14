@@ -7,16 +7,16 @@ export const EmptyState: React.FC<{
   description: string;
   action?: React.ReactNode;
 }> = ({ icon, title, description, action }) => (
-  <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D5E0DD] bg-white px-6 py-10 text-center">
-    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#DDF2ED] text-[#176B61]">
+  <div className="ios-card flex flex-col items-center justify-center rounded-[22px] px-6 py-10 text-center">
+    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-500/12 text-teal-600 dark:bg-teal-400/15 dark:text-teal-300">
       {icon}
     </div>
-    <h3 className="text-sm font-bold text-[#202B29]">{title}</h3>
-    <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#5B6B68]">{description}</p>
+    <h3 className="text-sm font-bold text-slate-900 dark:text-white">{title}</h3>
+    <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500 dark:text-[#98989D]">{description}</p>
     {action && <div className="mt-4">{action}</div>}
   </div>
 );
 
 export const Skeleton: React.FC<{ className?: string }> = ({ className }) => (
-  <div className={cn('animate-pulse rounded-xl bg-[#E6ECEA]', className)} />
+  <div className={cn('animate-pulse rounded-xl bg-black/[0.06] dark:bg-white/[0.08]', className)} />
 );

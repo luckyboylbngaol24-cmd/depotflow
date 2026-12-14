@@ -64,7 +64,7 @@ export const ReceivableDetailPage: React.FC = () => {
     return (
       <AppShell title="Detail Piutang" showBack backTo="/receivables">
         <Card>
-          <p className="text-sm text-[#5B6B68]">Data piutang tidak ditemukan...</p>
+          <p className="text-sm text-slate-500 dark:text-[#98989D]">Data piutang tidak ditemukan...</p>
         </Card>
       </AppShell>
     );
@@ -121,11 +121,11 @@ export const ReceivableDetailPage: React.FC = () => {
             <div>
               <Link
                 to={`/customers/${rec.customer_id}`}
-                className="text-base font-extrabold text-[#176B61] hover:underline"
+                className="text-base font-extrabold text-teal-600 dark:text-teal-400 hover:underline"
               >
                 {customer?.name ?? 'Pelanggan'}
               </Link>
-              <p className="text-xs text-[#5B6B68]">
+              <p className="text-xs text-slate-500 dark:text-[#98989D]">
                 {sale ? (
                   <Link to={`/transactions/${sale.id}`} className="hover:underline">
                     Invoice {sale.invoice_number} · {formatDateDDMMYYYY(sale.transaction_date)}
@@ -150,18 +150,18 @@ export const ReceivableDetailPage: React.FC = () => {
             </Badge>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#F4F8F7] p-3">
+          <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] p-3">
             <div>
-              <p className="text-[11px] text-[#5B6B68]">Total Tagihan</p>
+              <p className="text-[11px] text-slate-500 dark:text-[#98989D]">Total Tagihan</p>
               <p className="tabular-nums text-sm font-bold">{formatIDR(rec.total_amount)}</p>
             </div>
             <div>
-              <p className="text-[11px] text-[#5B6B68]">Sudah Dibayar</p>
-              <p className="tabular-nums text-sm font-bold text-[#168A5B]">{formatIDR(rec.paid_amount)}</p>
+              <p className="text-[11px] text-slate-500 dark:text-[#98989D]">Sudah Dibayar</p>
+              <p className="tabular-nums text-sm font-bold text-emerald-600 dark:text-emerald-400">{formatIDR(rec.paid_amount)}</p>
             </div>
             <div className="text-right">
-              <p className="text-[11px] text-[#5B6B68]">Sisa Utang</p>
-              <p className="tabular-nums text-sm font-extrabold text-[#C83A3A]">
+              <p className="text-[11px] text-slate-500 dark:text-[#98989D]">Sisa Utang</p>
+              <p className="tabular-nums text-sm font-extrabold text-rose-600 dark:text-rose-400">
                 {formatIDR(rec.outstanding_amount)}
               </p>
             </div>
@@ -198,7 +198,7 @@ export const ReceivableDetailPage: React.FC = () => {
         {rec.status !== 'paid' && rec.status !== 'void' && (
           <Card>
             <form onSubmit={handleSave} className="space-y-3">
-              <h2 className="text-sm font-bold text-[#202B29]">Jatuh Tempo & Pengingat</h2>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Jatuh Tempo & Pengingat</h2>
               <div className="flex flex-wrap gap-1.5">
                 {[
                   { id: 'today' as const, label: 'Hari ini' },
@@ -213,7 +213,7 @@ export const ReceivableDetailPage: React.FC = () => {
                     key={p.id}
                     type="button"
                     onClick={() => applyPreset(p.id)}
-                    className="rounded-full border border-[#DCE6E3] bg-white px-3 py-1 text-xs font-semibold text-[#4E5E5B] hover:border-[#176B61]"
+                    className="rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] px-3 py-1 text-xs font-semibold text-slate-600 dark:text-[#AEAEB2] hover:border-teal-600 dark:border-teal-400"
                   >
                     {p.label}
                   </button>
@@ -230,12 +230,12 @@ export const ReceivableDetailPage: React.FC = () => {
                 />
               )}
 
-              <label className="flex items-center gap-2.5 text-xs font-semibold text-[#202B29]">
+              <label className="flex items-center gap-2.5 text-xs font-semibold text-slate-900 dark:text-[#F5F5F7]">
                 <input
                   type="checkbox"
                   checked={reminderEnabled}
                   onChange={(e) => setReminderEnabled(e.target.checked)}
-                  className="h-4 w-4 accent-[#176B61]"
+                  className="h-4 w-4 accent-teal-600 dark:accent-teal-400"
                 />
                 Aktifkan pengingat harian otomatis hingga lunas
               </label>
@@ -256,22 +256,22 @@ export const ReceivableDetailPage: React.FC = () => {
         )}
 
         <Card className="space-y-2">
-          <h2 className="text-sm font-bold text-[#202B29]">Alokasi Pembayaran ({allocations.length})</h2>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Alokasi Pembayaran ({allocations.length})</h2>
           {allocations.length === 0 ? (
-            <p className="text-xs text-[#5B6B68]">Belum ada pembayaran dialokasikan ke tagihan ini.</p>
+            <p className="text-xs text-slate-500 dark:text-[#98989D]">Belum ada pembayaran dialokasikan ke tagihan ini.</p>
           ) : (
-            <div className="divide-y divide-[#EEF2F1]">
+            <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
               {allocations.map((a) => {
                 const p = payments.find((x) => x?.id === a.payment_id);
                 return (
                   <div key={a.id} className="flex items-center justify-between py-2 text-xs">
                     <div>
-                      <p className="font-semibold text-[#202B29]">
+                      <p className="font-semibold text-slate-900 dark:text-[#F5F5F7]">
                         {p ? formatDateTimeWIB(p.payment_date) : '-'}
                       </p>
-                      <p className="text-[#5B6B68]">{p?.payment_method.toUpperCase()}</p>
+                      <p className="text-slate-500 dark:text-[#98989D]">{p?.payment_method.toUpperCase()}</p>
                     </div>
-                    <span className="tabular-nums font-bold text-[#168A5B]">
+                    <span className="tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
                       {formatIDR(a.allocated_amount)}
                     </span>
                   </div>
@@ -282,21 +282,21 @@ export const ReceivableDetailPage: React.FC = () => {
         </Card>
 
         <Card className="space-y-2">
-          <h2 className="flex items-center gap-1.5 text-sm font-bold text-[#202B29]">
-            <Bell className="h-4 w-4 text-[#176B61]" />
+          <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
+            <Bell className="h-4 w-4 text-teal-600 dark:text-teal-400" />
             Log Pengingat ({logs.length})
           </h2>
           {logs.length === 0 ? (
-            <p className="text-xs text-[#5B6B68]">Belum ada riwayat pengingat untuk tagihan ini.</p>
+            <p className="text-xs text-slate-500 dark:text-[#98989D]">Belum ada riwayat pengingat untuk tagihan ini.</p>
           ) : (
-            <div className="divide-y divide-[#EEF2F1]">
+            <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
               {logs.map((l) => (
                 <div key={l.id} className="py-2 text-xs">
-                  <div className="flex justify-between font-semibold text-[#202B29]">
+                  <div className="flex justify-between font-semibold text-slate-900 dark:text-[#F5F5F7]">
                     <span>{l.title}</span>
-                    <span className="text-[#5B6B68]">{formatDateTimeWIB(l.created_at)}</span>
+                    <span className="text-slate-500 dark:text-[#98989D]">{formatDateTimeWIB(l.created_at)}</span>
                   </div>
-                  <p className="mt-0.5 whitespace-pre-line text-[#4E5E5B]">{l.message}</p>
+                  <p className="mt-0.5 whitespace-pre-line text-slate-600 dark:text-[#AEAEB2]">{l.message}</p>
                 </div>
               ))}
             </div>

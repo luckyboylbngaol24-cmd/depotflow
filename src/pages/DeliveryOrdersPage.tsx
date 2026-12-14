@@ -119,7 +119,7 @@ export const DeliveryOrdersPage: React.FC = () => {
       }
     >
       <div className="space-y-4">
-        <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#DCEAE7] bg-[#F2FBF9] p-3 text-xs text-[#176B61]">
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-teal-500/20 dark:border-teal-400/20 bg-teal-500/10 dark:bg-teal-400/12 p-3 text-xs text-teal-600 dark:text-teal-400">
           <span className="flex items-center gap-2">
             <Fuel className="h-4 w-4 shrink-0" />
             Biaya bensin pengantaran dicatat terpisah di Pengeluaran agar tidak tercatat ganda.
@@ -142,8 +142,8 @@ export const DeliveryOrdersPage: React.FC = () => {
               className={cn(
                 'min-h-[38px] shrink-0 rounded-full px-3.5 text-xs font-semibold',
                 tab === t.id
-                  ? 'bg-[#176B61] text-white'
-                  : 'border border-[#DCE6E3] bg-white text-[#4E5E5B]',
+                  ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E]'
+                  : 'border border-black/[0.08] dark:border-white/[0.12] bg-white text-slate-600 dark:bg-[#2C2C2E] dark:text-[#AEAEB2]',
               )}
             >
               {t.label}
@@ -162,29 +162,29 @@ export const DeliveryOrdersPage: React.FC = () => {
           <div className="space-y-2.5">
             {filtered.map((o) => (
               <Link key={o.id} to={`/deliveries/${o.id}`} className="block">
-                <Card className="space-y-1.5 transition-colors hover:border-[#B6D7D1]">
+                <Card className="space-y-1.5 transition-colors hover:border-teal-500/30 dark:border-teal-400/30">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="truncate text-sm font-bold text-[#202B29]">
+                        <span className="truncate text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
                           {o.customer_name}
                         </span>
                         <Badge variant={STATUS_VARIANT[o.status]}>{STATUS_LABEL[o.status]}</Badge>
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-[#5B6B68]">{o.address}</p>
+                      <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-[#98989D]">{o.address}</p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <span className="tabular-nums text-sm font-extrabold text-[#176B61]">
+                      <span className="tabular-nums text-sm font-extrabold text-teal-600 dark:text-teal-400">
                         {o.quantity} galon
                       </span>
                       {o.delivery_fee > 0 && (
-                        <p className="tabular-nums text-[11px] text-[#5B6B68]">
+                        <p className="tabular-nums text-[11px] text-slate-500 dark:text-[#98989D]">
                           Ongkir {formatIDR(o.delivery_fee)}
                         </p>
                       )}
                     </div>
                   </div>
-                  <p className="text-[11px] text-[#7A8A87]">
+                  <p className="text-[11px] text-slate-400 dark:text-[#8E8E93]">
                     Jadwal: {formatDateTimeWIB(o.delivery_date)}
                     {o.notes ? ` · ${o.notes}` : ''}
                   </p>

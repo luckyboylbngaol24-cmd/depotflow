@@ -86,18 +86,18 @@ export const CashReconciliationPage: React.FC = () => {
               ))}
             </Select>
 
-            <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F4F8F7] p-3">
+            <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] p-3">
               <div>
-                <p className="text-[11px] font-medium text-[#5B6B68]">Saldo Menurut Aplikasi</p>
-                <p className="tabular-nums text-base font-extrabold text-[#202B29]">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-[#98989D]">Saldo Menurut Aplikasi</p>
+                <p className="tabular-nums text-base font-extrabold text-slate-900 dark:text-[#F5F5F7]">
                   {formatIDR(appBalance)}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-[11px] font-medium text-[#5B6B68]">Selisih</p>
+                <p className="text-[11px] font-medium text-slate-500 dark:text-[#98989D]">Selisih</p>
                 <p
                   className={`tabular-nums text-base font-extrabold ${
-                    difference === 0 ? 'text-[#168A5B]' : 'text-[#C83A3A]'
+                    difference === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                   }`}
                 >
                   {difference > 0 ? '+' : ''}
@@ -129,12 +129,12 @@ export const CashReconciliationPage: React.FC = () => {
             />
 
             {difference !== 0 && (
-              <label className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-900">
+              <label className="flex items-start gap-2.5 rounded-xl border border-amber-500/25 dark:border-amber-400/25 bg-amber-500/12 dark:bg-amber-400/15 p-3 text-xs font-medium text-amber-800 dark:text-amber-200">
                 <input
                   type="checkbox"
                   checked={applyAdjustment}
                   onChange={(e) => setApplyAdjustment(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#176B61]"
+                  className="mt-0.5 h-4 w-4 accent-teal-600 dark:accent-teal-400"
                 />
                 <span>
                   Sesuaikan saldo wallet di aplikasi mengikuti saldo aktual ({formatIDR(actualBalance)}) dengan mencatat entri penyesuaian ledger.
@@ -150,26 +150,26 @@ export const CashReconciliationPage: React.FC = () => {
         </Card>
 
         <Card className="space-y-2">
-          <h2 className="text-sm font-bold text-[#202B29]">Riwayat Tutup Kas ({history.length})</h2>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Riwayat Tutup Kas ({history.length})</h2>
           {history.length === 0 ? (
-            <p className="text-xs text-[#5B6B68]">Belum ada riwayat pemeriksaan kas.</p>
+            <p className="text-xs text-slate-500 dark:text-[#98989D]">Belum ada riwayat pemeriksaan kas.</p>
           ) : (
-            <div className="divide-y divide-[#EEF2F1]">
+            <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
               {history.map((h) => {
                 const wName = wallets.find((w) => w.id === h.wallet_id)?.name ?? 'Wallet';
                 return (
                   <div key={h.id} className="space-y-1 py-2.5 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#202B29]">{wName}</span>
+                      <span className="font-bold text-slate-900 dark:text-[#F5F5F7]">{wName}</span>
                       <Badge variant={h.difference === 0 ? 'success' : 'warning'}>
                         {h.difference === 0 ? 'Cocok' : `Selisih ${formatIDR(h.difference)}`}
                       </Badge>
                     </div>
-                    <p className="text-[#5B6B68]">
+                    <p className="text-slate-500 dark:text-[#98989D]">
                       Aplikasi: {formatIDR(h.app_balance)} · Aktual: {formatIDR(h.actual_balance)}
                     </p>
-                    {h.notes && <p className="text-[#4E5E5B]">Catatan: {h.notes}</p>}
-                    <p className="text-[11px] text-[#7A8A87]">{formatDateTimeWIB(h.checked_at)}</p>
+                    {h.notes && <p className="text-slate-600 dark:text-[#AEAEB2]">Catatan: {h.notes}</p>}
+                    <p className="text-[11px] text-slate-400 dark:text-[#8E8E93]">{formatDateTimeWIB(h.checked_at)}</p>
                   </div>
                 );
               })}

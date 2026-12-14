@@ -70,19 +70,25 @@ export const WalletDashboardPage: React.FC = () => {
     >
       <div className="space-y-4">
         {/* Hero Balance Card */}
-        <Card className="bg-[#176B61] text-white">
-          <p className="text-xs font-medium opacity-85">Total Saldo Seluruh Wallet</p>
-          <p className="tabular-nums mt-1 text-3xl font-extrabold tracking-tight">
+        <Card className="p-5">
+          <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-[#98989D]">
+            Total Saldo Seluruh Wallet
+          </p>
+          <p className="tabular-nums mt-1.5 text-[32px] font-bold leading-none tracking-[-0.03em] text-teal-600 dark:text-teal-400">
             {formatIDR(totalBalance)}
           </p>
-          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/20 pt-3 text-xs">
+          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-black/[0.06] pt-3 text-xs dark:border-white/[0.08]">
             <div>
-              <p className="opacity-80">Total Pemasukan (Non-Transfer)</p>
-              <p className="tabular-nums mt-0.5 text-sm font-bold">{formatIDR(totalIn)}</p>
+              <p className="text-slate-500 dark:text-[#98989D]">Total Pemasukan (Non-Transfer)</p>
+              <p className="tabular-nums mt-0.5 text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                {formatIDR(totalIn)}
+              </p>
             </div>
             <div>
-              <p className="opacity-80">Total Pengeluaran (Non-Transfer)</p>
-              <p className="tabular-nums mt-0.5 text-sm font-bold">{formatIDR(totalOut)}</p>
+              <p className="text-slate-500 dark:text-[#98989D]">Total Pengeluaran (Non-Transfer)</p>
+              <p className="tabular-nums mt-0.5 text-sm font-bold text-rose-600 dark:text-rose-400">
+                {formatIDR(totalOut)}
+              </p>
             </div>
           </div>
         </Card>
@@ -97,7 +103,7 @@ export const WalletDashboardPage: React.FC = () => {
           </Link>
           <Link to="/expenses/new">
             <Button variant="outline" fullWidth size="sm">
-              <ArrowUpRight className="h-4 w-4 text-[#C83A3A]" />
+              <ArrowUpRight className="h-4 w-4 text-rose-600 dark:text-rose-400" />
               Pengeluaran
             </Button>
           </Link>
@@ -118,27 +124,27 @@ export const WalletDashboardPage: React.FC = () => {
         {/* Wallets List */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#202B29]">Daftar Wallet ({wallets.length})</h2>
-            <Link to="/settings" className="inline-flex items-center gap-1 text-xs font-semibold text-[#176B61]">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Daftar Wallet ({wallets.length})</h2>
+            <Link to="/settings" className="inline-flex items-center gap-1 text-xs font-semibold text-teal-600 dark:text-teal-400">
               <Plus className="h-3.5 w-3.5" /> Tambah Wallet
             </Link>
           </div>
           {wallets.map((w) => (
             <Link key={w.id} to={`/wallets/${w.id}`} className="block">
-              <Card className="flex items-center justify-between transition-colors hover:border-[#B6D7D1]">
+              <Card className="flex items-center justify-between transition-colors hover:border-teal-500/30 dark:border-teal-400/30">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#DDF2ED] text-[#176B61]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300">
                     <WalletIcon className="h-5 w-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-bold text-[#202B29]">{w.name}</p>
+                      <p className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">{w.name}</p>
                       {!w.is_active && <Badge variant="neutral">Nonaktif</Badge>}
                     </div>
-                    <p className="text-xs text-[#5B6B68]">{WALLET_TYPE_LABEL[w.type] ?? w.type}</p>
+                    <p className="text-xs text-slate-500 dark:text-[#98989D]">{WALLET_TYPE_LABEL[w.type] ?? w.type}</p>
                   </div>
                 </div>
-                <p className="tabular-nums text-base font-extrabold text-[#202B29]">
+                <p className="tabular-nums text-base font-extrabold text-slate-900 dark:text-[#F5F5F7]">
                   {formatIDR(w.current_balance)}
                 </p>
               </Card>
@@ -148,7 +154,7 @@ export const WalletDashboardPage: React.FC = () => {
 
         {/* Recent Wallet Ledger */}
         <div className="space-y-2.5">
-          <h2 className="text-sm font-bold text-[#202B29]">Mutasi Ledger Terbaru</h2>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Mutasi Ledger Terbaru</h2>
           {txs.length === 0 ? (
             <EmptyState
               icon={<WalletIcon className="h-6 w-6" />}
@@ -156,24 +162,24 @@ export const WalletDashboardPage: React.FC = () => {
               description="Setiap penjualan tunai, pembayaran piutang, pengeluaran, modal, dan transfer akan muncul di sini."
             />
           ) : (
-            <Card className="divide-y divide-[#EEF2F1] p-0">
+            <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
               {txs.slice(0, 20).map((tx) => {
                 const walletName = walletMap.get(tx.wallet_id)?.name ?? 'Wallet';
                 const isIn = tx.direction === 'in';
                 return (
                   <div key={tx.id} className="flex items-center justify-between gap-3 px-4 py-3">
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-bold text-[#202B29]">
+                      <p className="truncate text-xs font-bold text-slate-900 dark:text-[#F5F5F7]">
                         {tx.description || TX_LABEL[tx.transaction_type] || tx.transaction_type}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#5B6B68]">
+                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#98989D]">
                         {walletName} · {TX_LABEL[tx.transaction_type] ?? tx.transaction_type} ·{' '}
                         {formatDateTimeWIB(tx.transaction_date)}
                       </p>
                     </div>
                     <span
                       className={`tabular-nums shrink-0 text-sm font-extrabold ${
-                        isIn ? 'text-[#168A5B]' : 'text-[#C83A3A]'
+                        isIn ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                       }`}
                     >
                       {isIn ? '+' : '-'}

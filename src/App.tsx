@@ -3,6 +3,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { isSupabaseConfigured } from './data/supabaseClient';
 import { AuthProvider, useAuth } from './hooks/useAuth';
+import { ThemeProvider } from './hooks/useTheme';
 import { ToastProvider } from './hooks/useToast';
 import { AddExpensePage } from './pages/AddExpensePage';
 import { AddIncomePage } from './pages/AddIncomePage';
@@ -51,7 +52,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   const { loading, hasAccount, session } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F9F8] text-[#176B61]">
+      <div className="flex min-h-dvh items-center justify-center bg-[#F2F2F7] text-teal-600 dark:bg-black dark:text-teal-400">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
@@ -70,7 +71,7 @@ const AppRoutes: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F9F8] text-[#176B61]">
+      <div className="flex min-h-dvh items-center justify-center bg-[#F2F2F7] text-teal-600 dark:bg-black dark:text-teal-400">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
@@ -302,16 +303,18 @@ const AppRoutes: React.FC = () => {
 
 export function App() {
   return (
-    <BrowserRouter>
-      <SyncProvider>
-        <AuthProvider>
-          <ToastProvider>
-            <SwNavigationBridge />
-            <AppRoutes />
-          </ToastProvider>
-        </AuthProvider>
-      </SyncProvider>
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <SyncProvider>
+          <AuthProvider>
+            <ToastProvider>
+              <SwNavigationBridge />
+              <AppRoutes />
+            </ToastProvider>
+          </AuthProvider>
+        </SyncProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

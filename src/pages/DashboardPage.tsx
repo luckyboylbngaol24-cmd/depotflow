@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { SyncStatusPill } from '../components/SyncStatusPill';
 import {
   IncomeExpenseChart,
   MonthlySummaryChart,
@@ -41,11 +42,19 @@ import {
   useWalletTransactions,
   useWallets,
 } from '../hooks/useDepotData';
-import { formatDateDDMMYYYY, getPresetDateRange, toWibDateKey } from '../lib/date';
-import { formatIDR, formatNumber } from '../lib/format';
 import { AppShell } from '../layouts/AppShell';
+import { formatDateDDMMYYYY, getPresetDateRange, toWibDateKey, toWibTimeString } from '../lib/date';
+import { formatIDR, formatNumber } from '../lib/format';
 
 const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+function getGreeting(hhmm: string): string {
+  const hour = Number.parseInt(hhmm.slice(0, 2), 10);
+  if (hour < 11) return 'Selamat Pagi';
+  if (hour < 15) return 'Selamat Siang';
+  if (hour < 18) return 'Selamat Sore';
+  return 'Selamat Malam';
+}
 
 export const DashboardPage: React.FC = () => {
   const { session } = useAuth();
@@ -71,6 +80,7 @@ export const DashboardPage: React.FC = () => {
   });
 
   const today = toWibDateKey();
+  const nowTime = toWibTimeString();
 
   const summary = useMemo(
     () =>
@@ -121,8 +131,6 @@ export const DashboardPage: React.FC = () => {
     for (let i = 5; i >= 0; i--) {
       const dt = new Date(Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth() - i, 15));
       const ym = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
-      const start = `${ym}-01`;
-      const end = `${ym}-31`;
       const s = calculateFinancialSummary({
         sales,
         saleItems,
@@ -133,8 +141,8 @@ export const DashboardPage: React.FC = () => {
         wallets,
         walletTransactions,
         settings: settings ?? null,
-        startDate: start,
-        endDate: end,
+        startDate: `${ym}-01`,
+        endDate: `${ym}-31`,
       });
       points.push({
         monthLabel: MONTH_SHORT_ID[dt.getUTCMonth()],
@@ -175,96 +183,105 @@ export const DashboardPage: React.FC = () => {
           : `${formatDateDDMMYYYY(range.startDate)} - ${formatDateDDMMYYYY(range.endDate)}`;
 
   return (
-    <AppShell
-      title={profile?.business_name || 'DepotFlow'}
-      subtitle={`Ringkasan ${periodLabel} · ${formatDateDDMMYYYY(today)}`}
-      rightSlot={
-        <Link to="/transactions/new">
-          <Button size="sm">
-            <Plus className="h-4 w-4" />
-            Jual
-          </Button>
-        </Link>
-      }
-    >
-      <div className="space-y-5">
-        {/* Quick Action Strip */}
-        <div className="grid grid-cols-3 gap-2">
-          <Link to="/transactions/new">
-            <Button fullWidth size="md">
-              <Plus className="h-4 w-4" />
-              Jual Galon
-            </Button>
-          </Link>
-          <Link to="/payments/collect">
-            <Button variant="secondary" fullWidth size="md">
-              <Wallet className="h-4 w-4" />
-              Bayar Utang
-            </Button>
-          </Link>
-          <Link to="/expenses/new">
-            <Button variant="outline" fullWidth size="md">
-              <ArrowUpRight className="h-4 w-4 text-[#C83A3A]" />
-              Pengeluaran
-            </Button>
-          </Link>
-        </div>
+    <AppShell title={profile?.business_name || 'DepotFlow'} subtitle={`${formatDateDDMMYYYY(today)} · ${nowTime} WIB`}>
+      <div className="space-y-4">
+        {/* Top iOS Large Greeting Row */}
+        <section className="flex items-end justify-between gap-3 pt-1">
+          <div>
+            <p className="text-[12.5px] font-medium text-slate-500 dark:text-[#98989D]">
+              {getGreeting(nowTime)} · {formatDateDDMMYYYY(today)}
+            </p>
+            <h2 className="mt-0.5 text-[26px] font-bold tracking-[-0.03em] text-slate-900 dark:text-white">
+              Dashboard
+            </h2>
+          </div>
+          <SyncStatusPill />
+        </section>
 
-        {/* Date Filter */}
+        {/* Hero Omzet Card (Komisiku iOS Signature Elevated Card) */}
+        <section className="ios-card rounded-[24px] p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-[#98989D]">
+                Omzet ({periodLabel})
+              </p>
+              <p className="tabular-nums mt-1.5 text-[32px] font-bold leading-none tracking-[-0.03em] text-teal-600 dark:text-teal-400">
+                {formatIDR(summary.omzet)}
+              </p>
+              <p className="mt-1.5 text-xs text-slate-500 dark:text-[#8E8E93]">
+                Nilai penjualan valid setelah diskon
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/12 px-3 py-1 text-xs font-semibold text-teal-700 dark:bg-teal-400/15 dark:text-teal-300">
+              <Droplets className="h-3.5 w-3.5" />
+              <span className="tabular-nums">{formatNumber(summary.totalGalonTerjual)} galon</span>
+            </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <Link to="/transactions/new">
+              <Button fullWidth size="sm">
+                <Plus className="h-4 w-4" />
+                Jual Galon
+              </Button>
+            </Link>
+            <Link to="/payments/collect">
+              <Button variant="secondary" fullWidth size="sm">
+                <Wallet className="h-4 w-4" />
+                Bayar Utang
+              </Button>
+            </Link>
+            <Link to="/expenses/new">
+              <Button variant="outline" fullWidth size="sm">
+                <ArrowUpRight className="h-4 w-4 text-rose-500" />
+                Biaya
+              </Button>
+            </Link>
+          </div>
+        </section>
+
+        {/* iOS Segmented Date Filter */}
         <DateRangeFilter value={range} onChange={setRange} />
 
-        {/* Financial Summary: Omzet, Uang Masuk, Piutang TERPISAH + Pengeluaran + Saldo Wallet */}
+        {/* Separated Financial Cards (Uang Masuk, Piutang, Pengeluaran, Total Wallet) */}
         <section>
-          <SectionHeader
-            title="Ringkasan Keuangan"
-            subtitle="Omzet, uang masuk, dan piutang dipisahkan agar akurat"
-          />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Card className="bg-[#176B61] text-white col-span-2 sm:col-span-1">
-              <p className="text-xs font-medium opacity-85">Omzet ({periodLabel})</p>
-              <p className="tabular-nums mt-1 text-2xl font-extrabold">{formatIDR(summary.omzet)}</p>
-              <p className="mt-1 text-[11px] opacity-80">Total nilai penjualan valid</p>
-            </Card>
-
-            <Card>
-              <p className="text-xs font-medium text-[#5B6B68]">Uang Masuk ({periodLabel})</p>
-              <p className="tabular-nums mt-1 text-xl font-extrabold text-[#168A5B]">
+          <SectionHeader title="Ringkasan Keuangan" />
+          <div className="grid grid-cols-2 gap-3">
+            <Card className="p-4">
+              <p className="text-[11.5px] font-semibold text-slate-500 dark:text-[#98989D]">Uang Masuk</p>
+              <p className="tabular-nums mt-1 text-[20px] font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
                 {formatIDR(summary.uangMasuk)}
               </p>
-              <p className="mt-1 text-[11px] text-[#7A8A87]">Tunai + DP + pelunasan utang</p>
+              <p className="mt-0.5 text-[11.5px] text-slate-500 dark:text-[#8E8E93]">Tunai + DP + piutang</p>
             </Card>
 
-            <Card>
-              <p className="text-xs font-medium text-[#5B6B68]">Total Piutang Aktif</p>
-              <p className="tabular-nums mt-1 text-xl font-extrabold text-[#C83A3A]">
+            <Card className="p-4">
+              <p className="text-[11.5px] font-semibold text-slate-500 dark:text-[#98989D]">Total Piutang Aktif</p>
+              <p className="tabular-nums mt-1 text-[20px] font-bold tracking-tight text-rose-600 dark:text-rose-400">
                 {formatIDR(summary.totalPiutangSaatIni)}
               </p>
-              <p className="mt-1 text-[11px] text-[#7A8A87]">Tagihan belum lunas</p>
+              <p className="mt-0.5 text-[11.5px] text-slate-500 dark:text-[#8E8E93]">Tagihan belum lunas</p>
             </Card>
 
-            <Card>
-              <p className="text-xs font-medium text-[#5B6B68]">Pengeluaran ({periodLabel})</p>
-              <p className="tabular-nums mt-1 text-xl font-extrabold text-[#202B29]">
+            <Card className="p-4">
+              <p className="text-[11.5px] font-semibold text-slate-500 dark:text-[#98989D]">Pengeluaran</p>
+              <p className="tabular-nums mt-1 text-[20px] font-bold tracking-tight text-amber-600 dark:text-amber-400">
                 {formatIDR(summary.pengeluaranOperasional)}
               </p>
-              <p className="mt-1 text-[11px] text-[#7A8A87]">Biaya operasional tercatat</p>
+              <p className="mt-0.5 text-[11.5px] text-slate-500 dark:text-[#8E8E93]">Biaya operasional</p>
             </Card>
 
-            <Card className="col-span-2 sm:col-span-2 bg-[#F2FBF9] border-[#CBE6E0]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-[#176B61]">Total Saldo Seluruh Wallet</p>
-                  <p className="tabular-nums mt-1 text-2xl font-extrabold text-[#176B61]">
-                    {formatIDR(summary.totalSaldoWallet)}
-                  </p>
-                </div>
-                <Link to="/wallets">
-                  <Button size="sm" variant="secondary">
-                    Lihat Wallet
-                  </Button>
-                </Link>
-              </div>
-            </Card>
+            <Link to="/wallets" className="block">
+              <Card className="h-full p-4 transition-transform active:scale-[0.99]">
+                <p className="text-[11.5px] font-semibold text-slate-500 dark:text-[#98989D]">Saldo Wallet</p>
+                <p className="tabular-nums mt-1 text-[20px] font-bold tracking-tight text-sky-600 dark:text-sky-400">
+                  {formatIDR(summary.totalSaldoWallet)}
+                </p>
+                <p className="mt-0.5 text-[11.5px] font-semibold text-teal-600 dark:text-teal-400">
+                  Kelola akun &rarr;
+                </p>
+              </Card>
+            </Link>
           </div>
         </section>
 
@@ -273,33 +290,50 @@ export const DashboardPage: React.FC = () => {
           <Card className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Bell className="h-4.5 w-4.5 text-[#176B61]" />
-                <h2 className="text-sm font-bold text-[#202B29]">Pengingat Tagihan</h2>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-500/12 text-teal-600 dark:bg-teal-400/15 dark:text-teal-300">
+                  <Bell className="h-4 w-4" />
+                </span>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Pengingat Tagihan</h3>
               </div>
-              <Link to="/reminders" className="flex items-center gap-0.5 text-xs font-semibold text-[#176B61]">
-                Buka Pusat Pengingat <ChevronRight className="h-3.5 w-3.5" />
+              <Link
+                to="/reminders"
+                className="flex items-center gap-0.5 text-xs font-semibold text-teal-600 dark:text-teal-400"
+              >
+                Buka <ChevronRight className="h-3.5 w-3.5" />
               </Link>
             </div>
             <div className="grid grid-cols-3 gap-2 text-center">
-              <Link to="/reminders" className="rounded-xl bg-[#F4F8F7] p-2.5">
-                <p className="tabular-nums text-lg font-extrabold text-[#176B61]">{reminderStats.dueToday}</p>
-                <p className="text-[11px] font-medium text-[#5B6B68]">Jatuh Tempo Hari Ini</p>
+              <Link
+                to="/reminders"
+                className="rounded-2xl bg-[#F2F2F7] p-2.5 dark:bg-[#2C2C2E]"
+              >
+                <p className="tabular-nums text-lg font-bold text-teal-600 dark:text-teal-400">
+                  {reminderStats.dueToday}
+                </p>
+                <p className="text-[11px] font-medium text-slate-500 dark:text-[#98989D]">Jatuh Tempo</p>
               </Link>
               <Link
                 to="/reminders"
-                className={`rounded-xl p-2.5 ${
-                  reminderStats.overdue > 0 ? 'bg-red-50 text-[#C83A3A]' : 'bg-[#F4F8F7]'
+                className={`rounded-2xl p-2.5 ${
+                  reminderStats.overdue > 0
+                    ? 'bg-rose-500/12 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300'
+                    : 'bg-[#F2F2F7] dark:bg-[#2C2C2E]'
                 }`}
               >
-                <p className="tabular-nums text-lg font-extrabold flex items-center justify-center gap-1">
+                <p className="tabular-nums flex items-center justify-center gap-1 text-lg font-bold">
                   {reminderStats.overdue > 0 && <AlertTriangle className="h-4 w-4" />}
                   {reminderStats.overdue}
                 </p>
                 <p className="text-[11px] font-medium">Terlambat</p>
               </Link>
-              <Link to="/receivables" className="rounded-xl bg-[#F4F8F7] p-2.5">
-                <p className="tabular-nums text-lg font-extrabold text-[#202B29]">{reminderStats.debtorCount}</p>
-                <p className="text-[11px] font-medium text-[#5B6B68]">Pelanggan Berutang</p>
+              <Link
+                to="/receivables"
+                className="rounded-2xl bg-[#F2F2F7] p-2.5 dark:bg-[#2C2C2E]"
+              >
+                <p className="tabular-nums text-lg font-bold text-slate-900 dark:text-white">
+                  {reminderStats.debtorCount}
+                </p>
+                <p className="text-[11px] font-medium text-slate-500 dark:text-[#98989D]">Berutang</p>
               </Link>
             </div>
           </Card>
@@ -307,55 +341,47 @@ export const DashboardPage: React.FC = () => {
 
         {/* Operational Summary */}
         <section>
-          <SectionHeader title="Ringkasan Operasional" />
+          <SectionHeader title="Operasional Depot" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Card className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#DDF2ED] text-[#176B61]">
+            <Card className="flex items-center gap-3 p-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-teal-500/12 text-teal-600 dark:bg-teal-400/15 dark:text-teal-300">
                 <Droplets className="h-5 w-5" />
               </div>
               <div>
-                <p className="tabular-nums text-lg font-extrabold">{formatNumber(summary.totalGalonTerjual)}</p>
-                <p className="text-[11px] text-[#5B6B68]">Galon Terjual</p>
+                <p className="tabular-nums text-lg font-bold">{formatNumber(filledStock)}</p>
+                <p className="text-[11.5px] text-slate-500 dark:text-[#98989D]">Stok Galon Isi</p>
               </div>
             </Card>
-            <Card className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF3F2] text-[#202B29]">
+            <Card className="flex items-center gap-3 p-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-500/12 text-sky-600 dark:bg-sky-400/15 dark:text-sky-300">
                 <ReceiptText className="h-5 w-5" />
               </div>
               <div>
-                <p className="tabular-nums text-lg font-extrabold">{formatNumber(summary.jumlahTransaksiValid)}</p>
-                <p className="text-[11px] text-[#5B6B68]">Transaksi</p>
+                <p className="tabular-nums text-lg font-bold">{formatNumber(summary.jumlahTransaksiValid)}</p>
+                <p className="text-[11.5px] text-slate-500 dark:text-[#98989D]">Transaksi</p>
               </div>
             </Card>
             <Link to="/customers">
-              <Card className="flex items-center gap-3 hover:border-[#B6D7D1]">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF3F2] text-[#202B29]">
+              <Card className="flex items-center gap-3 p-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/12 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300">
                   <Users className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="tabular-nums text-lg font-extrabold">{formatNumber(activeCustomerCount)}</p>
-                  <p className="text-[11px] text-[#5B6B68]">Pelanggan</p>
+                  <p className="tabular-nums text-lg font-bold">{formatNumber(activeCustomerCount)}</p>
+                  <p className="text-[11.5px] text-slate-500 dark:text-[#98989D]">Pelanggan</p>
                 </div>
               </Card>
             </Link>
             <Link to="/deliveries">
-              <Card className="flex items-center gap-3 hover:border-[#B6D7D1]">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-[#C97A12]">
+              <Card className="flex items-center gap-3 p-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
                   <Truck className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="tabular-nums text-lg font-extrabold">{formatNumber(pendingDeliveries)}</p>
-                  <p className="text-[11px] text-[#5B6B68]">Antaran Aktif</p>
+                  <p className="tabular-nums text-lg font-bold">{formatNumber(pendingDeliveries)}</p>
+                  <p className="text-[11.5px] text-slate-500 dark:text-[#98989D]">Antaran Aktif</p>
                 </div>
               </Card>
-            </Link>
-          </div>
-          <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[#E3EAE8] bg-white px-4 py-2.5 text-xs">
-            <span className="text-[#5B6B68]">
-              Stok Galon Isi Tersedia: <strong className="text-[#202B29]">{filledStock} galon</strong>
-            </span>
-            <Link to="/inventory" className="font-semibold text-[#176B61] hover:underline">
-              Kelola Stok &rarr;
             </Link>
           </div>
         </section>
@@ -363,22 +389,31 @@ export const DashboardPage: React.FC = () => {
         {/* Charts */}
         <section className="space-y-4">
           <Card>
-            <SectionHeader title="Penjualan 7 Hari Terakhir" subtitle="Berdasarkan total omzet harian" />
+            <div className="mb-3">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Penjualan 7 Hari Terakhir</h3>
+              <p className="text-xs text-slate-500 dark:text-[#98989D]">Berdasarkan total omzet harian</p>
+            </div>
             <Sales7DayChart data={chart7Days} />
           </Card>
 
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
-              <SectionHeader title="Uang Masuk vs Pengeluaran" subtitle="7 hari terakhir (non-transfer)" />
+              <div className="mb-3">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Uang Masuk vs Pengeluaran</h3>
+                <p className="text-xs text-slate-500 dark:text-[#98989D]">7 hari terakhir (non-transfer)</p>
+              </div>
               <IncomeExpenseChart data={chart7Days} />
             </Card>
             <Card>
-              <SectionHeader title="Ringkasan Bulanan" subtitle="6 bulan terakhir" />
+              <div className="mb-3">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Ringkasan Bulanan</h3>
+                <p className="text-xs text-slate-500 dark:text-[#98989D]">6 bulan terakhir</p>
+              </div>
               <MonthlySummaryChart data={monthlySeries} />
-              <div className="mt-2 flex items-center justify-between text-[11px] text-[#5B6B68]">
+              <div className="mt-2 flex items-center justify-between text-[11.5px] text-slate-500 dark:text-[#98989D]">
                 <Badge variant="teal">Omzet · Pengeluaran · Est. Laba</Badge>
-                <Link to="/reports" className="font-semibold text-[#176B61] hover:underline">
-                  Detail Laporan &rarr;
+                <Link to="/reports" className="font-semibold text-teal-600 hover:underline dark:text-teal-400">
+                  Detail &rarr;
                 </Link>
               </div>
             </Card>

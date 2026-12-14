@@ -122,12 +122,12 @@ export const CustomerFormPage: React.FC = () => {
           </Select>
 
           {isEdit && (
-            <label className="flex items-center gap-2.5 text-sm font-medium text-[#202B29]">
+            <label className="flex items-center gap-2.5 text-sm font-medium text-slate-900 dark:text-[#F5F5F7]">
               <input
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                className="h-4 w-4 accent-[#176B61]"
+                className="h-4 w-4 accent-teal-600 dark:accent-teal-400"
               />
               Pelanggan aktif
             </label>

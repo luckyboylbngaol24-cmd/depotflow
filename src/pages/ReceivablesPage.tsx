@@ -67,13 +67,13 @@ export const ReceivablesPage: React.FC = () => {
     >
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
-          <Card className="bg-[#F2FBF9]">
-            <p className="text-xs font-medium text-[#5B6B68]">Total Piutang Aktif</p>
-            <p className="tabular-nums mt-1 text-lg font-extrabold text-[#176B61]">{formatIDR(activeTotal)}</p>
+          <Card className="bg-teal-500/10 dark:bg-teal-400/12">
+            <p className="text-xs font-medium text-slate-500 dark:text-[#98989D]">Total Piutang Aktif</p>
+            <p className="tabular-nums mt-1 text-lg font-extrabold text-teal-600 dark:text-teal-400">{formatIDR(activeTotal)}</p>
           </Card>
-          <Card className={overdueCount > 0 ? 'border-red-200 bg-red-50/70' : ''}>
-            <p className="text-xs font-medium text-[#5B6B68]">Tagihan Terlambat</p>
-            <p className="tabular-nums mt-1 text-lg font-extrabold text-[#C83A3A]">{overdueCount} tagihan</p>
+          <Card className={overdueCount > 0 ? 'border-rose-500/25 dark:border-rose-400/25 bg-rose-500/10 dark:bg-rose-400/12' : ''}>
+            <p className="text-xs font-medium text-slate-500 dark:text-[#98989D]">Tagihan Terlambat</p>
+            <p className="tabular-nums mt-1 text-lg font-extrabold text-rose-600 dark:text-rose-400">{overdueCount} tagihan</p>
           </Card>
         </div>
 
@@ -91,8 +91,8 @@ export const ReceivablesPage: React.FC = () => {
               className={cn(
                 'min-h-[38px] shrink-0 rounded-full px-3.5 text-xs font-semibold',
                 tab === t.id
-                  ? 'bg-[#176B61] text-white'
-                  : 'border border-[#DCE6E3] bg-white text-[#4E5E5B]',
+                  ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E]'
+                  : 'border border-black/[0.08] dark:border-white/[0.12] bg-white text-slate-600 dark:bg-[#2C2C2E] dark:text-[#AEAEB2]',
               )}
             >
               {t.label}
@@ -133,28 +133,28 @@ export const ReceivablesPage: React.FC = () => {
                   <div className="flex items-start justify-between gap-2">
                     <Link to={`/receivables/${r.id}`} className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="truncate text-sm font-bold text-[#202B29]">
+                        <span className="truncate text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
                           {cust?.name ?? 'Pelanggan'}
                         </span>
                         <Badge variant={badgeVariant}>{getReceivableStatusLabel(r.status)}</Badge>
                       </div>
-                      <p className="mt-0.5 text-xs text-[#5B6B68]">
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-[#98989D]">
                         {sale?.invoice_number ?? '-'} · Jatuh tempo:{' '}
                         {r.due_date ? formatDateDDMMYYYY(r.due_date) : 'Tanpa jatuh tempo'}
                       </p>
                     </Link>
                     <div className="text-right shrink-0">
-                      <p className="tabular-nums text-sm font-extrabold text-[#C83A3A]">
+                      <p className="tabular-nums text-sm font-extrabold text-rose-600 dark:text-rose-400">
                         {formatIDR(r.outstanding_amount)}
                       </p>
-                      <p className="tabular-nums text-[11px] text-[#5B6B68]">
+                      <p className="tabular-nums text-[11px] text-slate-500 dark:text-[#98989D]">
                         dari {formatIDR(r.total_amount)}
                       </p>
                     </div>
                   </div>
 
                   {r.outstanding_amount > 0 && r.status !== 'void' && (
-                    <div className="flex gap-2 border-t border-[#EEF2F1] pt-2.5">
+                    <div className="flex gap-2 border-t border-black/[0.06] dark:border-white/[0.08] pt-2.5">
                       <Link
                         to={`/payments/collect?customerId=${r.customer_id}&receivableId=${r.id}`}
                         className="flex-1"
