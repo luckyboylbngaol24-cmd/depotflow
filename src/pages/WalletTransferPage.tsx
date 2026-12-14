@@ -70,7 +70,7 @@ export const WalletTransferPage: React.FC = () => {
   return (
     <AppShell title="Transfer Antar-Wallet" subtitle="Pemindahan saldo internal" showBack backTo="/wallets">
       <div className="space-y-4">
-        <div className="flex items-start gap-2.5 rounded-2xl border border-teal-500/20 dark:border-teal-400/20 bg-teal-500/10 dark:bg-teal-400/12 p-3.5 text-xs text-teal-600 dark:text-teal-400">
+        <div className="flex items-start gap-2.5 rounded-2xl border border-indigo-500/20 dark:border-indigo-400/20 bg-indigo-500/10 dark:bg-indigo-400/12 p-3.5 text-xs text-indigo-600 dark:text-indigo-400">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
             Transfer internal memindahkan dana antar akun Anda (mis. setor Kas Tunai ke Bank). Total saldo seluruh wallet tetap sama dan tidak dihitung sebagai omzet atau pengeluaran.

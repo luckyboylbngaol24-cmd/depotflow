@@ -99,7 +99,7 @@ export const CustomerListPage: React.FC = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari nama, nomor WhatsApp, atau alamat..."
-            className="min-h-[44px] w-full rounded-xl border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] pl-9 pr-3 text-sm focus:border-teal-600 dark:border-teal-400 focus:outline-none"
+            className="min-h-[44px] w-full rounded-xl border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] pl-9 pr-3 text-sm focus:border-indigo-600 dark:border-indigo-400 focus:outline-none"
           />
         </div>
 
@@ -161,7 +161,7 @@ export const CustomerListPage: React.FC = () => {
                       href={`https://wa.me/${waNum}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300 hover:bg-teal-500/20"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300 hover:bg-[#3730A3]/20"
                       aria-label={`Chat WhatsApp ${c.name}`}
                     >
                       <MessageCircle className="h-4.5 w-4.5" />

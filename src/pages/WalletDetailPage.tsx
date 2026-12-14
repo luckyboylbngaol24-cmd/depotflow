@@ -54,7 +54,7 @@ export const WalletDetailPage: React.FC = () => {
             </p>
             <Badge variant="teal">{wallet.type.toUpperCase()}</Badge>
           </div>
-          <p className="tabular-nums text-[32px] font-bold leading-none tracking-[-0.03em] text-teal-600 dark:text-teal-400">
+          <p className="tabular-nums text-[32px] font-bold leading-none tracking-[-0.03em] text-indigo-600 dark:text-indigo-400">
             {formatIDR(wallet.current_balance)}
           </p>
           {ledgerCheck && (

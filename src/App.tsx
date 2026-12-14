@@ -52,7 +52,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   const { loading, hasAccount, session } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#F2F2F7] text-teal-600 dark:bg-black dark:text-teal-400">
+      <div className="flex min-h-dvh items-center justify-center bg-[#F2F2F7] text-indigo-600 dark:bg-black dark:text-indigo-400">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
@@ -71,7 +71,7 @@ const AppRoutes: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#F2F2F7] text-teal-600 dark:bg-black dark:text-teal-400">
+      <div className="flex min-h-dvh items-center justify-center bg-[#F2F2F7] text-indigo-600 dark:bg-black dark:text-indigo-400">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );

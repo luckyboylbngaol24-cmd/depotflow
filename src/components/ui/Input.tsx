@@ -10,7 +10,7 @@ interface FieldWrapperProps {
 }
 
 const INPUT_CLASS =
-  'min-h-[46px] w-full rounded-[14px] border border-black/[0.08] bg-[#F2F2F7]/75 px-3.5 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 disabled:opacity-55 dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-[#F5F5F7] dark:placeholder:text-[#8E8E93] dark:focus:border-teal-400 dark:focus:bg-[#1C1C1E]';
+  'min-h-[46px] w-full rounded-[14px] border border-black/[0.08] bg-[#F2F2F7]/75 px-3.5 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-55 dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-[#F5F5F7] dark:placeholder:text-[#8E8E93] dark:focus:border-indigo-400 dark:focus:bg-[#1C1C1E]';
 
 export const FieldWrapper: React.FC<FieldWrapperProps> = ({
   label,
@@ -149,7 +149,7 @@ export const Textarea: React.FC<TextareaProps> = ({
     <textarea
       required={required}
       className={cn(
-        'w-full rounded-[14px] border border-black/[0.08] bg-[#F2F2F7]/75 px-3.5 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-[#F5F5F7] dark:placeholder:text-[#8E8E93] dark:focus:border-teal-400 dark:focus:bg-[#1C1C1E]',
+        'w-full rounded-[14px] border border-black/[0.08] bg-[#F2F2F7]/75 px-3.5 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-[#F5F5F7] dark:placeholder:text-[#8E8E93] dark:focus:border-indigo-400 dark:focus:bg-[#1C1C1E]',
         error && 'border-rose-500',
         className,
       )}

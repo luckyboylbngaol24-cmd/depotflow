@@ -3,7 +3,7 @@ import { cn } from '../../lib/cn';
 
 export interface BadgeProps {
   children: React.ReactNode;
-  variant?: 'teal' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+  variant?: 'teal' | 'indigo' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
   className?: string;
 }
 
@@ -12,7 +12,8 @@ export const Badge: React.FC<BadgeProps> = ({ children, variant = 'neutral', cla
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold',
-        variant === 'teal' && 'bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300',
+        (variant === 'teal' || variant === 'indigo') &&
+          'bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300',
         variant === 'success' && 'bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300',
         variant === 'warning' && 'bg-amber-500/15 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300',
         variant === 'danger' && 'bg-rose-500/12 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300',

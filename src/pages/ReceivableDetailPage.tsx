@@ -121,7 +121,7 @@ export const ReceivableDetailPage: React.FC = () => {
             <div>
               <Link
                 to={`/customers/${rec.customer_id}`}
-                className="text-base font-extrabold text-teal-600 dark:text-teal-400 hover:underline"
+                className="text-base font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline"
               >
                 {customer?.name ?? 'Pelanggan'}
               </Link>
@@ -213,7 +213,7 @@ export const ReceivableDetailPage: React.FC = () => {
                     key={p.id}
                     type="button"
                     onClick={() => applyPreset(p.id)}
-                    className="rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] px-3 py-1 text-xs font-semibold text-slate-600 dark:text-[#AEAEB2] hover:border-teal-600 dark:border-teal-400"
+                    className="rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] px-3 py-1 text-xs font-semibold text-slate-600 dark:text-[#AEAEB2] hover:border-indigo-600 dark:border-indigo-400"
                   >
                     {p.label}
                   </button>
@@ -235,7 +235,7 @@ export const ReceivableDetailPage: React.FC = () => {
                   type="checkbox"
                   checked={reminderEnabled}
                   onChange={(e) => setReminderEnabled(e.target.checked)}
-                  className="h-4 w-4 accent-teal-600 dark:accent-teal-400"
+                  className="h-4 w-4 accent-indigo-600 dark:accent-indigo-400"
                 />
                 Aktifkan pengingat harian otomatis hingga lunas
               </label>
@@ -283,7 +283,7 @@ export const ReceivableDetailPage: React.FC = () => {
 
         <Card className="space-y-2">
           <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
-            <Bell className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+            <Bell className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             Log Pengingat ({logs.length})
           </h2>
           {logs.length === 0 ? (

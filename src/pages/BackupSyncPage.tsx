@@ -128,7 +128,7 @@ export const BackupSyncPage: React.FC = () => {
                     ? 'bg-amber-100 text-amber-800'
                     : failedCount > 0
                       ? 'bg-red-100 text-rose-600 dark:text-rose-400'
-                      : 'bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300'
+                      : 'bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300'
                 }`}
               >
                 {isOnline ? <CloudCheck className="h-5 w-5" /> : <CloudOff className="h-5 w-5" />}
@@ -155,7 +155,7 @@ export const BackupSyncPage: React.FC = () => {
           </div>
 
           {!cloudConfigured && (
-            <div className="rounded-xl border border-teal-500/20 dark:border-teal-400/20 bg-teal-500/10 dark:bg-teal-400/12 p-3 text-xs leading-relaxed text-teal-600 dark:text-teal-400">
+            <div className="rounded-xl border border-indigo-500/20 dark:border-indigo-400/20 bg-indigo-500/10 dark:bg-indigo-400/12 p-3 text-xs leading-relaxed text-indigo-600 dark:text-indigo-400">
               Cloud Supabase belum dihubungkan pada <code>.env</code>. Semua transaksi disimpan secara aman di IndexedDB dan antrean tidak ditandai tersinkron sampai server mengonfirmasi keberhasilan.
             </div>
           )}
@@ -247,7 +247,7 @@ export const BackupSyncPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void syncEngine.retryFailedItem(q.id)}
-                        className="rounded-lg p-1.5 text-teal-600 dark:text-teal-400 hover:bg-teal-500/12 dark:bg-teal-400/15"
+                        className="rounded-lg p-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-[#3730A3]/12 dark:bg-indigo-400/15"
                         title="Ulangi"
                       >
                         <RotateCcw className="h-4 w-4" />
@@ -288,7 +288,7 @@ export const BackupSyncPage: React.FC = () => {
           <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Simulasi Demo & Reset Lokal</h2>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button variant="outline" onClick={handleLoadDemo}>
-              <Sparkles className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               Muat Data Contoh (Demo)
             </Button>
             <Button variant="danger" onClick={() => setConfirmReset(true)}>

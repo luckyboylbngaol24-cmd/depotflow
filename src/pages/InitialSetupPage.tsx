@@ -69,7 +69,7 @@ export const InitialSetupPage: React.FC = () => {
       <div className="mx-auto max-w-xl space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-600 text-white shadow-sm dark:bg-teal-500 dark:text-[#04211E]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#4338CA] text-white shadow-sm dark:bg-indigo-500 dark:text-white">
               <Droplets className="h-6 w-6" />
             </div>
             <div>
@@ -81,14 +81,14 @@ export const InitialSetupPage: React.FC = () => {
               </p>
             </div>
           </div>
-          <Link to="/login" className="text-xs font-semibold text-teal-600 hover:underline dark:text-teal-400">
+          <Link to="/login" className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
             Sudah punya akun? Masuk
           </Link>
         </div>
 
         <Card className="p-5">
           {!isSupabaseConfigured && (
-            <div className="mb-4 rounded-2xl bg-teal-500/10 p-3 text-xs leading-relaxed text-teal-800 dark:bg-teal-400/12 dark:text-teal-300">
+            <div className="mb-4 rounded-2xl bg-indigo-500/10 p-3 text-xs leading-relaxed text-indigo-800 dark:bg-indigo-400/12 dark:text-indigo-300">
               Mode Lokal aktif (Supabase belum dihubungkan di <code>.env</code>). Anda tetap dapat menggunakan seluruh fitur sekarang secara offline-first.
             </div>
           )}
@@ -101,7 +101,7 @@ export const InitialSetupPage: React.FC = () => {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-3">
-              <h2 className="flex items-center gap-1.5 text-sm font-bold text-teal-600 dark:text-teal-400">
+              <h2 className="flex items-center gap-1.5 text-sm font-bold text-indigo-600 dark:text-indigo-400">
                 <ShieldCheck className="h-4 w-4" />
                 1. Akun Pemilik (Single User)
               </h2>
@@ -126,7 +126,7 @@ export const InitialSetupPage: React.FC = () => {
             </div>
 
             <div className="space-y-3 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
-              <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">2. Profil Usaha Depot</h2>
+              <h2 className="text-sm font-bold text-indigo-600 dark:text-indigo-400">2. Profil Usaha Depot</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Input
                   label="Nama Depot"
@@ -164,7 +164,7 @@ export const InitialSetupPage: React.FC = () => {
             </div>
 
             <div className="space-y-3 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
-              <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">
+              <h2 className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
                 3. Saldo Awal Wallet & Stok Awal Galon
               </h2>
               <div className="grid gap-3 sm:grid-cols-3">
@@ -190,15 +190,15 @@ export const InitialSetupPage: React.FC = () => {
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-teal-500/10 p-3.5 dark:bg-teal-400/12">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-indigo-500/10 p-3.5 dark:bg-indigo-400/12">
               <input
                 type="checkbox"
                 checked={loadDemo}
                 onChange={(e) => setLoadDemo(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-teal-600"
+                className="mt-0.5 h-4 w-4 accent-indigo-600"
               />
               <span className="text-xs leading-relaxed text-slate-700 dark:text-[#E5E5EA]">
-                <strong className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-300">
+                <strong className="inline-flex items-center gap-1 text-indigo-700 dark:text-indigo-300">
                   <Sparkles className="h-3.5 w-3.5" /> Sertakan Data Contoh (Demo)
                 </strong>
                 <br />

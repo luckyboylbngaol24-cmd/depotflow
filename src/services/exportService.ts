@@ -103,9 +103,9 @@ export function exportReportToExcel(report: FullReportData, depotName: string): 
 
 export function exportReportToPDF(report: FullReportData, depotName: string): void {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  const teal: [number, number, number] = [23, 107, 97];
+  const indigo: [number, number, number] = [67, 56, 202];
 
-  doc.setFillColor(...teal);
+  doc.setFillColor(...indigo);
   doc.rect(0, 0, 210, 26, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(16);
@@ -132,7 +132,7 @@ export function exportReportToPDF(report: FullReportData, depotName: string): vo
       ['Galon Terjual', `${report.summary.totalGalonTerjual} galon`],
       ['Estimasi Laba', formatIDR(report.summary.estimasiLaba)],
     ],
-    headStyles: { fillColor: teal },
+    headStyles: { fillColor: indigo },
     styles: { fontSize: 9 },
   });
 
@@ -151,7 +151,7 @@ export function exportReportToPDF(report: FullReportData, depotName: string): vo
         formatIDR(w.totalOut),
         formatIDR(w.wallet.current_balance),
       ]),
-      headStyles: { fillColor: teal },
+      headStyles: { fillColor: indigo },
       styles: { fontSize: 9 },
     });
   }
@@ -171,7 +171,7 @@ export function exportReportToPDF(report: FullReportData, depotName: string): vo
           r.dueDate,
           r.statusLabel,
         ]),
-      headStyles: { fillColor: teal },
+      headStyles: { fillColor: indigo },
       styles: { fontSize: 8.5 },
     });
   }

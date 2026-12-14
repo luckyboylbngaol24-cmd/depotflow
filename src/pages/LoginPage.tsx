@@ -55,7 +55,7 @@ export const LoginPage: React.FC = () => {
     <div className="flex min-h-dvh flex-col justify-center bg-[#F2F2F7] px-4 py-8 safe-top safe-bottom dark:bg-black">
       <div className="mx-auto w-full max-w-md space-y-5">
         <div className="flex flex-col items-center text-center">
-          <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-[20px] bg-teal-600 text-white shadow-[0_12px_28px_-6px_rgba(13,148,136,0.45)] dark:bg-teal-500 dark:text-[#04211E]">
+          <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-[20px] bg-[#4338CA] text-white shadow-[0_12px_28px_-6px_rgba(67,56,202,0.45)] dark:bg-indigo-500 dark:text-white">
             <Droplets className="h-8 w-8" />
           </div>
           <h1 className="text-2xl font-bold tracking-[-0.03em] text-slate-900 dark:text-white">DepotFlow</h1>
@@ -64,7 +64,7 @@ export const LoginPage: React.FC = () => {
 
         <Card className="p-5">
           {!isSupabaseConfigured && (
-            <div className="mb-4 rounded-2xl bg-teal-500/10 p-3 text-xs leading-relaxed text-teal-800 dark:bg-teal-400/12 dark:text-teal-300">
+            <div className="mb-4 rounded-2xl bg-indigo-500/10 p-3 text-xs leading-relaxed text-indigo-800 dark:bg-indigo-400/12 dark:text-indigo-300">
               <strong>Mode Penyimpanan Lokal:</strong> Variabel koneksi Supabase belum diisi di <code>.env</code>. Data tersimpan aman di perangkat (IndexedDB) dan siap sinkron begitu cloud terhubung.
             </div>
           )}
@@ -128,12 +128,12 @@ export const LoginPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setResetMode(true)}
-                  className="font-semibold text-teal-600 hover:underline dark:text-teal-400"
+                  className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                 >
                   Lupa kata sandi?
                 </button>
                 {!hasAccount && (
-                  <Link to="/setup" className="font-semibold text-teal-600 hover:underline dark:text-teal-400">
+                  <Link to="/setup" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
                     Setup Awal Pemilik &rarr;
                   </Link>
                 )}

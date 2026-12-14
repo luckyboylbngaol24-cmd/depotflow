@@ -101,7 +101,7 @@ export const ReportsPage: React.FC = () => {
               className={cn(
                 'min-h-[38px] shrink-0 rounded-full px-3.5 text-xs font-semibold',
                 tab === t.id
-                  ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E]'
+                  ? 'bg-[#4338CA] text-white dark:bg-indigo-500 dark:text-white'
                   : 'border border-black/[0.08] dark:border-white/[0.12] bg-white text-slate-600 dark:bg-[#2C2C2E] dark:text-[#AEAEB2]',
               )}
             >
@@ -130,23 +130,23 @@ export const ReportsPage: React.FC = () => {
               ].map((row) => (
                 <div key={row.label} className="flex items-center justify-between px-4 py-3 text-sm">
                   <span className="text-slate-600 dark:text-[#AEAEB2]">{row.label}</span>
-                  <span className={cn('tabular-nums font-bold', row.bold && 'text-teal-600 dark:text-teal-400', row.tone)}>
+                  <span className={cn('tabular-nums font-bold', row.bold && 'text-indigo-600 dark:text-indigo-400', row.tone)}>
                     {row.val}
                   </span>
                 </div>
               ))}
             </Card>
 
-            <Card className="space-y-2 border-teal-500/20 dark:border-teal-400/20 bg-teal-500/10 dark:bg-teal-400/12">
+            <Card className="space-y-2 border-indigo-500/20 dark:border-indigo-400/20 bg-indigo-500/10 dark:bg-indigo-400/12">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-teal-600 dark:text-teal-400">
+                <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
                   {report.summary.hasCogsConfigured ? 'Estimasi Laba Operasional' : 'Estimasi Laba (Belum Termasuk HPP)'}
                 </span>
-                <span className="tabular-nums text-xl font-extrabold text-teal-600 dark:text-teal-400">
+                <span className="tabular-nums text-xl font-extrabold text-indigo-600 dark:text-indigo-400">
                   {formatIDR(report.summary.estimasiLaba)}
                 </span>
               </div>
-              <p className="flex items-start gap-2 text-xs leading-relaxed text-teal-800 dark:text-teal-200">
+              <p className="flex items-start gap-2 text-xs leading-relaxed text-indigo-800 dark:text-indigo-200">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
                   {report.summary.profitDisclaimer} Pelunasan utang, modal masuk, transfer antar-wallet, dan prive tidak mendistorsi omzet atau biaya operasional.
@@ -219,7 +219,7 @@ export const ReportsPage: React.FC = () => {
                     Masuk: {formatIDR(w.totalIn)} · Keluar: {formatIDR(w.totalOut)}
                   </p>
                 </div>
-                <span className="tabular-nums text-sm font-extrabold text-teal-600 dark:text-teal-400">
+                <span className="tabular-nums text-sm font-extrabold text-indigo-600 dark:text-indigo-400">
                   {formatIDR(w.wallet.current_balance)}
                 </span>
               </div>
@@ -264,7 +264,7 @@ export const ReportsPage: React.FC = () => {
                     Awal: {i.item.initial_quantity} · Masuk: +{i.totalIn} · Keluar: -{i.totalOut}
                   </p>
                 </div>
-                <span className="tabular-nums text-base font-extrabold text-teal-600 dark:text-teal-400">
+                <span className="tabular-nums text-base font-extrabold text-indigo-600 dark:text-indigo-400">
                   {i.item.current_quantity} galon
                 </span>
               </div>

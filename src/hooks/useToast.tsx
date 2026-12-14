@@ -52,13 +52,13 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               t.variant === 'warning' &&
                 'border-amber-500/25 text-amber-800 dark:border-amber-400/25 dark:text-amber-300',
               t.variant === 'info' &&
-                'border-teal-500/25 text-teal-800 dark:border-teal-400/25 dark:text-teal-300',
+                'border-indigo-500/25 text-indigo-800 dark:border-indigo-400/25 dark:text-indigo-300',
             )}
           >
             {t.variant === 'success' && <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />}
             {t.variant === 'error' && <AlertCircle className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />}
             {t.variant === 'warning' && <AlertCircle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />}
-            {t.variant === 'info' && <Info className="h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />}
+            {t.variant === 'info' && <Info className="h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400" />}
             <span className="flex-1 leading-snug">{t.message}</span>
             <button
               type="button"

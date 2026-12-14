@@ -155,7 +155,7 @@ export const AddExpensePage: React.FC = () => {
 
             <div className="space-y-2">
               <label className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5EA]">Foto Nota (Opsional)</label>
-              <label className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-black/[0.12] dark:border-white/[0.15] bg-teal-500/10 dark:bg-teal-400/12 px-4 py-2.5 text-xs font-semibold text-teal-600 dark:text-teal-400">
+              <label className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-black/[0.12] dark:border-white/[0.15] bg-indigo-500/10 dark:bg-indigo-400/12 px-4 py-2.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                 <Camera className="h-4 w-4" />
                 {receiptDataUrl ? 'Ganti Foto Nota' : 'Ambil / Pilih Foto Nota'}
                 <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />

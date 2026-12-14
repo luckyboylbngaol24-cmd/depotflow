@@ -118,13 +118,13 @@ export const ReminderCenterPage: React.FC = () => {
     >
       <div className="space-y-4">
         {/* Web Push & iOS Safari PWA Info */}
-        <Card className="space-y-2.5 border-teal-500/20 dark:border-teal-400/20 bg-teal-500/10 dark:bg-teal-400/12">
+        <Card className="space-y-2.5 border-indigo-500/20 dark:border-indigo-400/20 bg-indigo-500/10 dark:bg-indigo-400/12">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-2.5">
-              <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />
+              <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400" />
               <div>
-                <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">Push Notification iPhone & Web</h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-teal-800 dark:text-teal-200">
+                <h2 className="text-sm font-bold text-indigo-600 dark:text-indigo-400">Push Notification iPhone & Web</h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-indigo-800 dark:text-indigo-200">
                   Pengingat harian dijalankan oleh <strong>Supabase Edge Function + Cron</strong> pada pukul{' '}
                   {settings?.reminder_time ?? '09:00'} WIB (tidak bergantung timer tab browser). Di iPhone Safari,
                   pastikan aplikasi dipasang ke Home Screen agar Web Push aktif.
@@ -171,7 +171,7 @@ export const ReminderCenterPage: React.FC = () => {
               className={cn(
                 'min-h-[38px] shrink-0 rounded-full px-3.5 text-xs font-semibold',
                 tab === t.id
-                  ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E]'
+                  ? 'bg-[#4338CA] text-white dark:bg-indigo-500 dark:text-white'
                   : 'border border-black/[0.08] dark:border-white/[0.12] bg-white text-slate-600 dark:bg-[#2C2C2E] dark:text-[#AEAEB2]',
               )}
             >
@@ -200,7 +200,7 @@ export const ReminderCenterPage: React.FC = () => {
               notifications.map((n) => (
                 <Card
                   key={n.id}
-                  className={cn('space-y-1.5', n.status !== 'read' && 'border-teal-600 dark:border-teal-400 bg-teal-500/10 dark:bg-teal-400/12')}
+                  className={cn('space-y-1.5', n.status !== 'read' && 'border-indigo-600 dark:border-indigo-400 bg-indigo-500/10 dark:bg-indigo-400/12')}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="text-xs font-bold text-slate-900 dark:text-[#F5F5F7]">{n.title}</span>
@@ -215,7 +215,7 @@ export const ReminderCenterPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void markNotificationRead(n.id)}
-                        className="font-semibold text-teal-600 dark:text-teal-400 hover:underline"
+                        className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
                       >
                         Tandai dibaca
                       </button>

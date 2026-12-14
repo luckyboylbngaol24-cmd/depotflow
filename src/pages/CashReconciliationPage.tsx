@@ -134,7 +134,7 @@ export const CashReconciliationPage: React.FC = () => {
                   type="checkbox"
                   checked={applyAdjustment}
                   onChange={(e) => setApplyAdjustment(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-teal-600 dark:accent-teal-400"
+                  className="mt-0.5 h-4 w-4 accent-indigo-600 dark:accent-indigo-400"
                 />
                 <span>
                   Sesuaikan saldo wallet di aplikasi mengikuti saldo aktual ({formatIDR(actualBalance)}) dengan mencatat entri penyesuaian ledger.

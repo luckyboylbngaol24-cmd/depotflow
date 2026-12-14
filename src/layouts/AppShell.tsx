@@ -81,7 +81,7 @@ export const AppShell: React.FC<{
       <aside className="hidden md:flex md:w-64 md:shrink-0 md:flex-col md:border-r md:border-black/[0.06] md:bg-white dark:md:border-white/[0.08] dark:md:bg-[#1C1C1E]">
         <div className="flex items-center justify-between gap-2 border-b border-black/[0.06] px-5 py-4 dark:border-white/[0.08]">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white shadow-xs dark:bg-teal-500 dark:text-[#04211E]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#4338CA] text-white shadow-xs dark:bg-indigo-500 dark:text-white">
               <Droplets className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -106,7 +106,7 @@ export const AppShell: React.FC<{
         <div className="p-3">
           <Link
             to="/transactions/new"
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[14px] bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(13,148,136,0.5)] hover:bg-teal-500 dark:bg-teal-500 dark:text-[#04211E]"
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#4338CA] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(67,56,202,0.5)] hover:bg-[#3730A3] dark:bg-indigo-500 dark:text-white"
           >
             <Plus className="h-4 w-4" strokeWidth={2.5} />
             Transaksi Baru
@@ -127,7 +127,7 @@ export const AppShell: React.FC<{
                 className={cn(
                   'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-semibold transition-colors',
                   active
-                    ? 'bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300'
+                    ? 'bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300'
                     : 'text-slate-600 hover:bg-black/[0.04] dark:text-[#AEAEB2] dark:hover:bg-white/[0.06]',
                 )}
               >
@@ -150,7 +150,7 @@ export const AppShell: React.FC<{
                 className={cn(
                   'flex items-center justify-between rounded-xl px-3 py-2.5 text-[13.5px] font-semibold transition-colors',
                   active
-                    ? 'bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300'
+                    ? 'bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300'
                     : 'text-slate-600 hover:bg-black/[0.04] dark:text-[#AEAEB2] dark:hover:bg-white/[0.06]',
                 )}
               >
@@ -188,7 +188,7 @@ export const AppShell: React.FC<{
                   <ArrowLeft className="h-4.5 w-4.5" />
                 </button>
               ) : (
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white shadow-xs dark:bg-teal-500 dark:text-[#04211E] md:hidden">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#4338CA] text-white shadow-xs dark:bg-indigo-500 dark:text-white md:hidden">
                   <Droplets className="h-4.5 w-4.5" />
                 </div>
               )}
@@ -257,7 +257,7 @@ export const AppShell: React.FC<{
           <div className="flex w-full max-w-2xl justify-end">
             <Link
               to="/transactions/new"
-              className="pointer-events-auto inline-flex h-[50px] items-center gap-2 rounded-full bg-teal-600 px-5 text-[14.5px] font-semibold text-white shadow-[0_10px_28px_-6px_rgba(13,148,136,0.55),0_2px_6px_rgba(0,0,0,0.12)] transition-transform duration-150 active:scale-[0.96] dark:bg-teal-500 dark:text-[#04211E] dark:shadow-[0_12px_30px_-6px_rgba(45,212,191,0.45)]"
+              className="pointer-events-auto inline-flex h-[50px] items-center gap-2 rounded-full bg-[#4338CA] px-5 text-[14.5px] font-semibold text-white shadow-[0_10px_28px_-6px_rgba(67,56,202,0.55),0_2px_6px_rgba(0,0,0,0.12)] transition-transform duration-150 active:scale-[0.96] dark:bg-indigo-500 dark:text-white dark:shadow-[0_12px_30px_-6px_rgba(99,102,241,0.45)]"
             >
               <Plus className="h-5 w-5" strokeWidth={2.6} />
               <span>Jual Galon</span>
@@ -282,7 +282,7 @@ export const AppShell: React.FC<{
                 className={cn(
                   'group flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors select-none',
                   active
-                    ? 'text-teal-600 dark:text-teal-400'
+                    ? 'text-indigo-600 dark:text-indigo-400'
                     : 'text-slate-500 hover:text-slate-800 dark:text-[#8E8E93] dark:hover:text-white',
                 )}
               >

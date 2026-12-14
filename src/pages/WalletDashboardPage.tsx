@@ -1,15 +1,20 @@
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CheckSquare, Plus, Wallet as WalletIcon } from 'lucide-react';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { Dialog } from '../components/ui/Dialog';
 import { EmptyState } from '../components/ui/EmptyState';
+import { CurrencyInput, Input, Select } from '../components/ui/Input';
+import type { WalletType } from '../domain/types';
 import { useAuth } from '../hooks/useAuth';
 import { useWalletTransactions, useWallets } from '../hooks/useDepotData';
+import { useToast } from '../hooks/useToast';
+import { AppShell } from '../layouts/AppShell';
 import { formatDateTimeWIB } from '../lib/date';
 import { formatIDR } from '../lib/format';
-import { AppShell } from '../layouts/AppShell';
+import { createWallet } from '../services/walletService';
 
 const WALLET_TYPE_LABEL: Record<string, string> = {
   cash: 'Kas Tunai',
@@ -35,14 +40,20 @@ const TX_LABEL: Record<string, string> = {
 
 export const WalletDashboardPage: React.FC = () => {
   const { session } = useAuth();
-  const ownerId = session?.ownerId;
+  const { showToast } = useToast();
+  const ownerId = session?.ownerId ?? '';
   const wallets = useWallets(ownerId) ?? [];
   const txs = useWalletTransactions(ownerId) ?? [];
+
+  const [addOpen, setAddOpen] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newType, setNewType] = useState<WalletType>('bank');
+  const [newBalance, setNewBalance] = useState(0);
+  const [savingWallet, setSavingWallet] = useState(false);
 
   const activeWallets = wallets.filter((w) => w.is_active);
   const totalBalance = activeWallets.reduce((s, w) => s + w.current_balance, 0);
 
-  // Exclude internal transfers when showing total money in / out summary
   const { totalIn, totalOut } = useMemo(() => {
     let tin = 0;
     let tout = 0;
@@ -56,16 +67,37 @@ export const WalletDashboardPage: React.FC = () => {
 
   const walletMap = useMemo(() => new Map(wallets.map((w) => [w.id, w])), [wallets]);
 
+  const handleAddWallet = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ownerId) return;
+    setSavingWallet(true);
+    try {
+      await createWallet(ownerId, {
+        name: newName,
+        type: newType,
+        initial_balance: newBalance,
+      });
+      showToast(`Wallet "${newName.trim()}" berhasil ditambahkan!`);
+      setAddOpen(false);
+      setNewName('');
+      setNewType('bank');
+      setNewBalance(0);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal menambah wallet.', 'error');
+    } finally {
+      setSavingWallet(false);
+    }
+  };
+
   return (
     <AppShell
       title="Wallet & Keuangan"
       subtitle="Saldo multi-akun dan arus kas"
       rightSlot={
-        <Link to="/settings">
-          <Button size="sm" variant="outline">
-            Kelola Akun
-          </Button>
-        </Link>
+        <Button size="sm" variant="secondary" onClick={() => setAddOpen(true)}>
+          <Plus className="h-4 w-4" />
+          Wallet
+        </Button>
       }
     >
       <div className="space-y-4">
@@ -74,7 +106,7 @@ export const WalletDashboardPage: React.FC = () => {
           <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-[#98989D]">
             Total Saldo Seluruh Wallet
           </p>
-          <p className="tabular-nums mt-1.5 text-[32px] font-bold leading-none tracking-[-0.03em] text-teal-600 dark:text-teal-400">
+          <p className="tabular-nums mt-1.5 text-[32px] font-bold leading-none tracking-[-0.03em] text-indigo-600 dark:text-indigo-400">
             {formatIDR(totalBalance)}
           </p>
           <div className="mt-4 grid grid-cols-2 gap-3 border-t border-black/[0.06] pt-3 text-xs dark:border-white/[0.08]">
@@ -124,16 +156,22 @@ export const WalletDashboardPage: React.FC = () => {
         {/* Wallets List */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Daftar Wallet ({wallets.length})</h2>
-            <Link to="/settings" className="inline-flex items-center gap-1 text-xs font-semibold text-teal-600 dark:text-teal-400">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
+              Daftar Wallet ({wallets.length})
+            </h2>
+            <button
+              type="button"
+              onClick={() => setAddOpen(true)}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            >
               <Plus className="h-3.5 w-3.5" /> Tambah Wallet
-            </Link>
+            </button>
           </div>
           {wallets.map((w) => (
             <Link key={w.id} to={`/wallets/${w.id}`} className="block">
-              <Card className="flex items-center justify-between transition-colors hover:border-teal-500/30 dark:border-teal-400/30">
+              <Card className="flex items-center justify-between transition-colors hover:border-indigo-500/30 dark:hover:border-indigo-400/30">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
                     <WalletIcon className="h-5 w-5" />
                   </div>
                   <div>
@@ -141,7 +179,9 @@ export const WalletDashboardPage: React.FC = () => {
                       <p className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">{w.name}</p>
                       {!w.is_active && <Badge variant="neutral">Nonaktif</Badge>}
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-[#98989D]">{WALLET_TYPE_LABEL[w.type] ?? w.type}</p>
+                    <p className="text-xs text-slate-500 dark:text-[#98989D]">
+                      {WALLET_TYPE_LABEL[w.type] ?? w.type}
+                    </p>
                   </div>
                 </div>
                 <p className="tabular-nums text-base font-extrabold text-slate-900 dark:text-[#F5F5F7]">
@@ -162,7 +202,7 @@ export const WalletDashboardPage: React.FC = () => {
               description="Setiap penjualan tunai, pembayaran piutang, pengeluaran, modal, dan transfer akan muncul di sini."
             />
           ) : (
-            <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
+            <Card className="divide-y divide-black/[0.06] p-0 dark:divide-white/[0.08]">
               {txs.slice(0, 20).map((tx) => {
                 const walletName = walletMap.get(tx.wallet_id)?.name ?? 'Wallet';
                 const isIn = tx.direction === 'in';
@@ -192,6 +232,41 @@ export const WalletDashboardPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      <Dialog
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        title="Tambah Wallet Baru"
+        subtitle="Buat rekening bank, e-wallet, atau kas tambahan"
+      >
+        <form onSubmit={handleAddWallet} className="space-y-4">
+          <Input
+            label="Nama Wallet"
+            required
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Mis. BCA Bisnis / GoPay / Kas Cadangan"
+          />
+          <Select
+            label="Jenis Akun"
+            value={newType}
+            onChange={(e) => setNewType(e.target.value as WalletType)}
+          >
+            <option value="cash">Kas Tunai</option>
+            <option value="bank">Rekening Bank</option>
+            <option value="ewallet">E-Wallet / QRIS</option>
+          </Select>
+          <CurrencyInput
+            label="Saldo Awal"
+            value={newBalance}
+            onChange={setNewBalance}
+          />
+          <Button type="submit" fullWidth size="lg" loading={savingWallet}>
+            <Plus className="h-4 w-4" />
+            Simpan Wallet Baru
+          </Button>
+        </form>
+      </Dialog>
     </AppShell>
   );
 };

@@ -141,7 +141,7 @@ export const TransactionDetailPage: React.FC = () => {
               <p className="text-xs font-semibold text-slate-500 dark:text-[#98989D]">Pelanggan</p>
               <p className="text-base font-bold text-slate-900 dark:text-[#F5F5F7]">
                 {customer ? (
-                  <Link to={`/customers/${customer.id}`} className="text-teal-600 dark:text-teal-400 hover:underline">
+                  <Link to={`/customers/${customer.id}`} className="text-indigo-600 dark:text-indigo-400 hover:underline">
                     {customer.name}
                   </Link>
                 ) : (
@@ -277,8 +277,8 @@ export const TransactionDetailPage: React.FC = () => {
 
         {/* Inline Edit Form */}
         {editing && sale.status !== 'void' && (
-          <Card className="space-y-3 border-teal-600 dark:border-teal-400">
-            <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">Edit Transaksi</h2>
+          <Card className="space-y-3 border-indigo-600 dark:border-indigo-400">
+            <h2 className="text-sm font-bold text-indigo-600 dark:text-indigo-400">Edit Transaksi</h2>
             <form onSubmit={handleSaveEdit} className="space-y-3">
               <Select
                 label="Pelanggan"

@@ -25,11 +25,11 @@ export const Button: React.FC<ButtonProps> = ({
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-[14px] font-semibold transition-all duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 disabled:pointer-events-none disabled:opacity-45 active:scale-[0.97]',
+        'inline-flex items-center justify-center gap-2 rounded-[14px] font-semibold transition-all duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:pointer-events-none disabled:opacity-45 active:scale-[0.97]',
         variant === 'primary' &&
-          'bg-teal-600 text-white shadow-[0_8px_20px_-6px_rgba(13,148,136,0.48)] hover:bg-teal-500 dark:bg-teal-500 dark:text-[#04211E] dark:shadow-[0_8px_22px_-6px_rgba(45,212,191,0.38)] dark:hover:bg-teal-400',
+          'bg-[#4338CA] text-white shadow-[0_8px_20px_-6px_rgba(67,56,202,0.5)] hover:bg-[#3730A3] dark:bg-indigo-500 dark:text-white dark:shadow-[0_8px_22px_-6px_rgba(99,102,241,0.45)] dark:hover:bg-indigo-400',
         variant === 'secondary' &&
-          'bg-teal-500/12 text-teal-700 hover:bg-teal-500/18 dark:bg-teal-400/15 dark:text-teal-300 dark:hover:bg-teal-400/22',
+          'bg-indigo-500/12 text-indigo-700 hover:bg-indigo-500/18 dark:bg-indigo-400/15 dark:text-indigo-300 dark:hover:bg-indigo-400/22',
         variant === 'outline' &&
           'border border-black/[0.08] bg-white text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-slate-50 dark:border-white/[0.12] dark:bg-[#2C2C2E] dark:text-[#F5F5F7] dark:hover:bg-[#3A3A3C]',
         variant === 'ghost' &&

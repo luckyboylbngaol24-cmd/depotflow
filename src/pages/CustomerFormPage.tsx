@@ -127,7 +127,7 @@ export const CustomerFormPage: React.FC = () => {
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                className="h-4 w-4 accent-teal-600 dark:accent-teal-400"
+                className="h-4 w-4 accent-indigo-600 dark:accent-indigo-400"
               />
               Pelanggan aktif
             </label>

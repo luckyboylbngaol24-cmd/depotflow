@@ -77,7 +77,7 @@ export const InventoryPage: React.FC = () => {
             <Card key={row.inv.id} className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
                     <Package className="h-5 w-5" />
                   </div>
                   <div>
@@ -97,7 +97,7 @@ export const InventoryPage: React.FC = () => {
 
               <div className="flex items-baseline justify-between rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3.5 py-2.5">
                 <span className="text-xs font-medium text-slate-500 dark:text-[#98989D]">Stok Saat Ini</span>
-                <span className="tabular-nums text-2xl font-extrabold text-teal-600 dark:text-teal-400">
+                <span className="tabular-nums text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
                   {row.inv.current_quantity} <span className="text-xs font-semibold">galon</span>
                 </span>
               </div>

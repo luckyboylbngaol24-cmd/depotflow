@@ -17,7 +17,7 @@ export const SyncStatusPill: React.FC<{ compact?: boolean }> = ({ compact = fals
     label = pendingCount > 0 ? `Offline · ${pendingCount}` : 'Offline';
   } else if (isSyncing) {
     Icon = RefreshCw;
-    tone = 'bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300';
+    tone = 'bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300';
     label = 'Menyinkronkan...';
   } else if (failedCount > 0) {
     Icon = AlertTriangle;

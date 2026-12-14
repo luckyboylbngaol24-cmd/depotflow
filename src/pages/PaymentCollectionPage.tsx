@@ -134,7 +134,7 @@ export const PaymentCollectionPage: React.FC = () => {
   return (
     <AppShell title="Pembayaran Piutang" subtitle="Catat pelunasan satu atau beberapa tagihan" showBack>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex items-start gap-2.5 rounded-2xl border border-teal-500/20 dark:border-teal-400/20 bg-teal-500/10 dark:bg-teal-400/12 p-3.5 text-xs leading-relaxed text-teal-600 dark:text-teal-400">
+        <div className="flex items-start gap-2.5 rounded-2xl border border-indigo-500/20 dark:border-indigo-400/20 bg-indigo-500/10 dark:bg-indigo-400/12 p-3.5 text-xs leading-relaxed text-indigo-600 dark:text-indigo-400">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
             Pelunasan piutang <strong>menambah saldo wallet</strong> dan <strong>mengurangi piutang</strong>, tanpa menghitung ulang omzet penjualan.
@@ -184,7 +184,7 @@ export const PaymentCollectionPage: React.FC = () => {
                 onClick={() => setPaymentMethod(m.id)}
                 className={`min-h-[42px] rounded-xl border px-2 text-xs font-bold ${
                   paymentMethod === m.id
-                    ? 'border-teal-600 dark:border-teal-400 bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300'
+                    ? 'border-indigo-600 dark:border-indigo-400 bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300'
                     : 'border-black/[0.08] dark:border-white/[0.12] bg-white text-slate-600 dark:bg-[#2C2C2E] dark:text-[#AEAEB2]'
                 }`}
               >
@@ -226,7 +226,7 @@ export const PaymentCollectionPage: React.FC = () => {
                   type="button"
                   onClick={() => setAllocMode('auto')}
                   className={`rounded-lg px-2.5 py-1 ${
-                    allocMode === 'auto' ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E]' : 'text-slate-500 dark:text-[#98989D]'
+                    allocMode === 'auto' ? 'bg-[#4338CA] text-white dark:bg-indigo-500 dark:text-white' : 'text-slate-500 dark:text-[#98989D]'
                   }`}
                 >
                   Otomatis (FIFO)
@@ -235,7 +235,7 @@ export const PaymentCollectionPage: React.FC = () => {
                   type="button"
                   onClick={() => setAllocMode('manual')}
                   className={`rounded-lg px-2.5 py-1 ${
-                    allocMode === 'manual' ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E]' : 'text-slate-500 dark:text-[#98989D]'
+                    allocMode === 'manual' ? 'bg-[#4338CA] text-white dark:bg-indigo-500 dark:text-white' : 'text-slate-500 dark:text-[#98989D]'
                   }`}
                 >
                   Pilih Manual
@@ -288,7 +288,7 @@ export const PaymentCollectionPage: React.FC = () => {
                               [r.id]: prev[r.id] ? 0 : r.outstanding_amount,
                             }))
                           }
-                          className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline"
+                          className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
                         >
                           {manualAllocMap[r.id] ? 'Kosongkan' : 'Penuh'}
                         </button>

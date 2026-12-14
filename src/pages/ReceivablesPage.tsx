@@ -67,9 +67,9 @@ export const ReceivablesPage: React.FC = () => {
     >
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
-          <Card className="bg-teal-500/10 dark:bg-teal-400/12">
+          <Card className="bg-indigo-500/10 dark:bg-indigo-400/12">
             <p className="text-xs font-medium text-slate-500 dark:text-[#98989D]">Total Piutang Aktif</p>
-            <p className="tabular-nums mt-1 text-lg font-extrabold text-teal-600 dark:text-teal-400">{formatIDR(activeTotal)}</p>
+            <p className="tabular-nums mt-1 text-lg font-extrabold text-indigo-600 dark:text-indigo-400">{formatIDR(activeTotal)}</p>
           </Card>
           <Card className={overdueCount > 0 ? 'border-rose-500/25 dark:border-rose-400/25 bg-rose-500/10 dark:bg-rose-400/12' : ''}>
             <p className="text-xs font-medium text-slate-500 dark:text-[#98989D]">Tagihan Terlambat</p>
@@ -91,7 +91,7 @@ export const ReceivablesPage: React.FC = () => {
               className={cn(
                 'min-h-[38px] shrink-0 rounded-full px-3.5 text-xs font-semibold',
                 tab === t.id
-                  ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E]'
+                  ? 'bg-[#4338CA] text-white dark:bg-indigo-500 dark:text-white'
                   : 'border border-black/[0.08] dark:border-white/[0.12] bg-white text-slate-600 dark:bg-[#2C2C2E] dark:text-[#AEAEB2]',
               )}
             >

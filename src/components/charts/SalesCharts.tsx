@@ -16,7 +16,7 @@ import { formatCompactIDR, formatIDR } from '../../lib/format';
 
 export const Sales7DayChart: React.FC<{ data: DailySeriesPoint[] }> = ({ data }) => {
   const { isDark } = useTheme();
-  const accent = isDark ? '#2DD4BF' : '#0D9488';
+  const accent = isDark ? '#818CF8' : '#4338CA';
   const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)';
   const tickColor = isDark ? '#98989D' : '#636366';
 
@@ -25,7 +25,7 @@ export const Sales7DayChart: React.FC<{ data: DailySeriesPoint[] }> = ({ data })
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
           <defs>
-            <linearGradient id="iosTealArea" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="iosIndigoArea" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor={accent} stopOpacity={0.28} />
               <stop offset="95%" stopColor={accent} stopOpacity={0.02} />
             </linearGradient>
@@ -56,7 +56,7 @@ export const Sales7DayChart: React.FC<{ data: DailySeriesPoint[] }> = ({ data })
             dataKey="omzet"
             stroke={accent}
             strokeWidth={2.5}
-            fill="url(#iosTealArea)"
+            fill="url(#iosIndigoArea)"
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -139,7 +139,7 @@ export const MonthlySummaryChart: React.FC<{ data: MonthlyChartPoint[] }> = ({ d
               fontSize: '12px',
             }}
           />
-          <Bar dataKey="omzet" fill={isDark ? '#2DD4BF' : '#0D9488'} radius={[6, 6, 0, 0]} maxBarSize={20} />
+          <Bar dataKey="omzet" fill={isDark ? '#818CF8' : '#4338CA'} radius={[6, 6, 0, 0]} maxBarSize={20} />
           <Bar dataKey="pengeluaran" fill={isDark ? '#FB7185' : '#E11D48'} radius={[6, 6, 0, 0]} maxBarSize={20} />
           <Bar dataKey="estimasiLaba" fill={isDark ? '#38BDF8' : '#0284C7'} radius={[6, 6, 0, 0]} maxBarSize={20} />
         </BarChart>

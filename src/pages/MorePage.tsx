@@ -89,7 +89,7 @@ export const MorePage: React.FC = () => {
                 className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-black/[0.03] dark:bg-white dark:bg-[#1C1C1E]/[0.04]"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
                     <Icon className="h-5 w-5" />
                   </div>
                   <div>

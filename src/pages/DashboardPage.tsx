@@ -205,14 +205,14 @@ export const DashboardPage: React.FC = () => {
               <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-[#98989D]">
                 Omzet ({periodLabel})
               </p>
-              <p className="tabular-nums mt-1.5 text-[32px] font-bold leading-none tracking-[-0.03em] text-teal-600 dark:text-teal-400">
+              <p className="tabular-nums mt-1.5 text-[32px] font-bold leading-none tracking-[-0.03em] text-indigo-600 dark:text-indigo-400">
                 {formatIDR(summary.omzet)}
               </p>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-[#8E8E93]">
                 Nilai penjualan valid setelah diskon
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/12 px-3 py-1 text-xs font-semibold text-teal-700 dark:bg-teal-400/15 dark:text-teal-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/12 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
               <Droplets className="h-3.5 w-3.5" />
               <span className="tabular-nums">{formatNumber(summary.totalGalonTerjual)} galon</span>
             </span>
@@ -277,7 +277,7 @@ export const DashboardPage: React.FC = () => {
                 <p className="tabular-nums mt-1 text-[20px] font-bold tracking-tight text-sky-600 dark:text-sky-400">
                   {formatIDR(summary.totalSaldoWallet)}
                 </p>
-                <p className="mt-0.5 text-[11.5px] font-semibold text-teal-600 dark:text-teal-400">
+                <p className="mt-0.5 text-[11.5px] font-semibold text-indigo-600 dark:text-indigo-400">
                   Kelola akun &rarr;
                 </p>
               </Card>
@@ -290,14 +290,14 @@ export const DashboardPage: React.FC = () => {
           <Card className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-500/12 text-teal-600 dark:bg-teal-400/15 dark:text-teal-300">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/12 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-300">
                   <Bell className="h-4 w-4" />
                 </span>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">Pengingat Tagihan</h3>
               </div>
               <Link
                 to="/reminders"
-                className="flex items-center gap-0.5 text-xs font-semibold text-teal-600 dark:text-teal-400"
+                className="flex items-center gap-0.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400"
               >
                 Buka <ChevronRight className="h-3.5 w-3.5" />
               </Link>
@@ -307,7 +307,7 @@ export const DashboardPage: React.FC = () => {
                 to="/reminders"
                 className="rounded-2xl bg-[#F2F2F7] p-2.5 dark:bg-[#2C2C2E]"
               >
-                <p className="tabular-nums text-lg font-bold text-teal-600 dark:text-teal-400">
+                <p className="tabular-nums text-lg font-bold text-indigo-600 dark:text-indigo-400">
                   {reminderStats.dueToday}
                 </p>
                 <p className="text-[11px] font-medium text-slate-500 dark:text-[#98989D]">Jatuh Tempo</p>
@@ -344,7 +344,7 @@ export const DashboardPage: React.FC = () => {
           <SectionHeader title="Operasional Depot" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Card className="flex items-center gap-3 p-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-teal-500/12 text-teal-600 dark:bg-teal-400/15 dark:text-teal-300">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/12 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-300">
                 <Droplets className="h-5 w-5" />
               </div>
               <div>
@@ -412,7 +412,7 @@ export const DashboardPage: React.FC = () => {
               <MonthlySummaryChart data={monthlySeries} />
               <div className="mt-2 flex items-center justify-between text-[11.5px] text-slate-500 dark:text-[#98989D]">
                 <Badge variant="teal">Omzet · Pengeluaran · Est. Laba</Badge>
-                <Link to="/reports" className="font-semibold text-teal-600 hover:underline dark:text-teal-400">
+                <Link to="/reports" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
                   Detail &rarr;
                 </Link>
               </div>

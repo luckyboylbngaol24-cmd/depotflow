@@ -119,7 +119,7 @@ export const DeliveryOrdersPage: React.FC = () => {
       }
     >
       <div className="space-y-4">
-        <div className="flex items-center justify-between gap-2 rounded-2xl border border-teal-500/20 dark:border-teal-400/20 bg-teal-500/10 dark:bg-teal-400/12 p-3 text-xs text-teal-600 dark:text-teal-400">
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-indigo-500/20 dark:border-indigo-400/20 bg-indigo-500/10 dark:bg-indigo-400/12 p-3 text-xs text-indigo-600 dark:text-indigo-400">
           <span className="flex items-center gap-2">
             <Fuel className="h-4 w-4 shrink-0" />
             Biaya bensin pengantaran dicatat terpisah di Pengeluaran agar tidak tercatat ganda.
@@ -142,7 +142,7 @@ export const DeliveryOrdersPage: React.FC = () => {
               className={cn(
                 'min-h-[38px] shrink-0 rounded-full px-3.5 text-xs font-semibold',
                 tab === t.id
-                  ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-[#04211E]'
+                  ? 'bg-[#4338CA] text-white dark:bg-indigo-500 dark:text-white'
                   : 'border border-black/[0.08] dark:border-white/[0.12] bg-white text-slate-600 dark:bg-[#2C2C2E] dark:text-[#AEAEB2]',
               )}
             >
@@ -162,7 +162,7 @@ export const DeliveryOrdersPage: React.FC = () => {
           <div className="space-y-2.5">
             {filtered.map((o) => (
               <Link key={o.id} to={`/deliveries/${o.id}`} className="block">
-                <Card className="space-y-1.5 transition-colors hover:border-teal-500/30 dark:border-teal-400/30">
+                <Card className="space-y-1.5 transition-colors hover:border-indigo-500/30 dark:border-indigo-400/30">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
@@ -174,7 +174,7 @@ export const DeliveryOrdersPage: React.FC = () => {
                       <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-[#98989D]">{o.address}</p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <span className="tabular-nums text-sm font-extrabold text-teal-600 dark:text-teal-400">
+                      <span className="tabular-nums text-sm font-extrabold text-indigo-600 dark:text-indigo-400">
                         {o.quantity} galon
                       </span>
                       {o.delivery_fee > 0 && (

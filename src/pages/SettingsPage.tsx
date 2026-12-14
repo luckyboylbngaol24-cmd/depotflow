@@ -186,7 +186,7 @@ export const SettingsPage: React.FC = () => {
       <div className="space-y-4">
         {/* Appearance Theme */}
         <Card className="space-y-3">
-          <h2 className="flex items-center gap-1.5 text-sm font-bold text-teal-600 dark:text-teal-400">
+          <h2 className="flex items-center gap-1.5 text-sm font-bold text-indigo-600 dark:text-indigo-400">
             <Palette className="h-4 w-4" />
             Tampilan iPhone (Terang / Gelap)
           </h2>
@@ -218,7 +218,7 @@ export const SettingsPage: React.FC = () => {
         {/* Business Profile */}
         <Card>
           <form onSubmit={handleSaveProfile} className="space-y-3">
-            <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">Profil Usaha</h2>
+            <h2 className="text-sm font-bold text-indigo-600 dark:text-indigo-400">Profil Usaha</h2>
             <Input
               label="Nama Depot"
               required
@@ -251,7 +251,7 @@ export const SettingsPage: React.FC = () => {
         {/* Pricing, Reminders & Inventory Rules */}
         <Card>
           <form onSubmit={handleSaveAppSettings} className="space-y-4">
-            <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">Harga, Pengingat & Stok</h2>
+            <h2 className="text-sm font-bold text-indigo-600 dark:text-indigo-400">Harga, Pengingat & Stok</h2>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <CurrencyInput
@@ -273,7 +273,7 @@ export const SettingsPage: React.FC = () => {
                   type="checkbox"
                   checked={reminderEnabled}
                   onChange={(e) => setReminderEnabled(e.target.checked)}
-                  className="h-4 w-4 accent-teal-600"
+                  className="h-4 w-4 accent-indigo-600"
                 />
                 Aktifkan Pengingat Tagihan Harian
               </label>
@@ -325,7 +325,7 @@ export const SettingsPage: React.FC = () => {
                   type="checkbox"
                   checked={autoDeductFilled}
                   onChange={(e) => setAutoDeductFilled(e.target.checked)}
-                  className="h-4 w-4 accent-teal-600"
+                  className="h-4 w-4 accent-indigo-600"
                 />
                 Otomatis kurangi stok galon isi saat penjualan
               </label>
@@ -334,7 +334,7 @@ export const SettingsPage: React.FC = () => {
                   type="checkbox"
                   checked={autoAddEmpty}
                   onChange={(e) => setAutoAddEmpty(e.target.checked)}
-                  className="h-4 w-4 accent-teal-600"
+                  className="h-4 w-4 accent-indigo-600"
                 />
                 Otomatis tambah stok galon kosong saat pengembalian
               </label>
@@ -349,7 +349,7 @@ export const SettingsPage: React.FC = () => {
 
         {/* Products */}
         <Card className="space-y-3">
-          <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">Daftar Produk</h2>
+          <h2 className="text-sm font-bold text-indigo-600 dark:text-indigo-400">Daftar Produk</h2>
           <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
             {products.map((p) => (
               <div key={p.id} className="flex items-center justify-between py-2.5 text-xs">
@@ -396,7 +396,7 @@ export const SettingsPage: React.FC = () => {
 
         {/* Wallets Management */}
         <Card className="space-y-3">
-          <h2 className="flex items-center gap-1.5 text-sm font-bold text-teal-600 dark:text-teal-400">
+          <h2 className="flex items-center gap-1.5 text-sm font-bold text-indigo-600 dark:text-indigo-400">
             <WalletIcon className="h-4 w-4" /> Kelola Wallet
           </h2>
           <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
@@ -448,7 +448,7 @@ export const SettingsPage: React.FC = () => {
 
         {/* Expense Categories */}
         <Card className="space-y-3">
-          <h2 className="text-sm font-bold text-teal-600 dark:text-teal-400">Kategori Pengeluaran</h2>
+          <h2 className="text-sm font-bold text-indigo-600 dark:text-indigo-400">Kategori Pengeluaran</h2>
           <div className="flex flex-wrap gap-1.5">
             {categories.map((c) => (
               <button
@@ -458,7 +458,7 @@ export const SettingsPage: React.FC = () => {
                 className={cn(
                   'rounded-full px-3 py-1 text-xs font-semibold transition-colors',
                   c.is_active
-                    ? 'bg-teal-500/12 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300'
+                    ? 'bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300'
                     : 'bg-black/[0.05] text-slate-400 line-through dark:bg-white/[0.08] dark:text-[#636366]',
                 )}
               >
@@ -500,7 +500,7 @@ export const SettingsPage: React.FC = () => {
         <Card className="space-y-3">
           <form onSubmit={handleChangePassword} className="space-y-3">
             <h2 className="flex items-center gap-1.5 text-sm font-bold">
-              <KeyRound className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              <KeyRound className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               Keamanan Akun Pemilik ({session?.email})
             </h2>
             <Input

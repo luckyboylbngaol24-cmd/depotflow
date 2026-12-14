@@ -109,7 +109,7 @@ export const ConfirmDialog: React.FC<{
               setErr('');
             }}
             placeholder={reasonPlaceholder}
-            className="w-full rounded-[14px] border border-black/[0.08] bg-[#F2F2F7]/75 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-white"
+            className="w-full rounded-[14px] border border-black/[0.08] bg-[#F2F2F7]/75 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-white"
           />
           {err && <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{err}</p>}
         </div>

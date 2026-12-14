@@ -92,7 +92,7 @@ export const TransactionHistoryPage: React.FC = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari nomor invoice atau nama pelanggan..."
-              className="min-h-[44px] w-full rounded-xl border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] pl-9 pr-3 text-sm focus:border-teal-600 dark:border-teal-400 focus:outline-none"
+              className="min-h-[44px] w-full rounded-xl border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] pl-9 pr-3 text-sm focus:border-indigo-600 dark:border-indigo-400 focus:outline-none"
             />
           </div>
           <select
@@ -106,10 +106,10 @@ export const TransactionHistoryPage: React.FC = () => {
           </select>
         </div>
 
-        <Card className="flex items-center justify-between bg-teal-500/10 dark:bg-teal-400/12">
+        <Card className="flex items-center justify-between bg-indigo-500/10 dark:bg-indigo-400/12">
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-[#98989D]">Omzet Periode Terpilih</p>
-            <p className="tabular-nums text-lg font-extrabold text-teal-600 dark:text-teal-400">{formatIDR(validTotal)}</p>
+            <p className="tabular-nums text-lg font-extrabold text-indigo-600 dark:text-indigo-400">{formatIDR(validTotal)}</p>
           </div>
           <div className="text-right">
             <p className="text-xs font-medium text-slate-500 dark:text-[#98989D]">Jumlah Transaksi</p>
@@ -139,7 +139,7 @@ export const TransactionHistoryPage: React.FC = () => {
 
               return (
                 <Link key={s.id} to={`/transactions/${s.id}`} className="block">
-                  <Card className="transition-colors hover:border-teal-500/30 dark:border-teal-400/30">
+                  <Card className="transition-colors hover:border-indigo-500/30 dark:border-indigo-400/30">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
