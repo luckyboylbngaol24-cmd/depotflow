@@ -38,7 +38,8 @@ export function isStandalonePwa(): boolean {
 export async function registerAppServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null;
   try {
-    const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    const base = import.meta.env.BASE_URL || '/';
+    const registration = await navigator.serviceWorker.register(`${base}sw.js`, { scope: base });
     return registration;
   } catch {
     return null;

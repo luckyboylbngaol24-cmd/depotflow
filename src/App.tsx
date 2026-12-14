@@ -313,7 +313,7 @@ const AppRoutes: React.FC = () => {
 export function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <SyncProvider>
           <AuthProvider>
             <ToastProvider>

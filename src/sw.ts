@@ -9,14 +9,20 @@ declare let self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>;
 };
 
+const BASE_URL = import.meta.env.BASE_URL || '/';
+const precacheEntries = self.__WB_MANIFEST || [];
+
 self.skipWaiting();
 clientsClaim();
 
-precacheAndRoute(self.__WB_MANIFEST || []);
+precacheAndRoute(precacheEntries);
 
 // SPA offline fallback
 try {
-  const handler = createHandlerBoundToURL('/index.html');
+  const indexUrls = precacheEntries
+    .map((entry) => (typeof entry === 'string' ? entry : entry.url))
+    .filter((u) => u.endsWith('index.html'));
+  const handler = createHandlerBoundToURL(indexUrls[0] || `${BASE_URL}index.html`);
   registerRoute(
     new NavigationRoute(handler, {
       denylist: [/^\/api\//],
@@ -64,8 +70,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title || 'DepotFlow', {
       body: payload.body,
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      icon: `${BASE_URL}icons/icon-192.png`,
+      badge: `${BASE_URL}icons/icon-192.png`,
       tag: 'depotflow-reminder',
       data: { url: payload.url || '/reminders' },
     }),
@@ -85,7 +91,8 @@ self.addEventListener('notificationclick', (event) => {
           return;
         }
       }
-      return self.clients.openWindow(targetUrl);
+      const openUrl = `${BASE_URL}${targetUrl.replace(/^\//, '')}`;
+      return self.clients.openWindow(openUrl);
     }),
   );
 });
