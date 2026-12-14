@@ -61,6 +61,12 @@
       font-size: 14px;
     }
   }
+
+  option,
+  optgroup {
+    background-color: var(--surface-card);
+    color: var(--text-primary);
+  }
 }
 
 .tabular-nums {

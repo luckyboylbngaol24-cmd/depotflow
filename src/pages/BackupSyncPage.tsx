@@ -125,9 +125,9 @@ export const BackupSyncPage: React.FC = () => {
               <div
                 className={`flex h-11 w-11 items-center justify-center rounded-xl ${
                   !isOnline
-                    ? 'bg-amber-100 text-amber-800'
+                    ? 'bg-amber-500/15 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300'
                     : failedCount > 0
-                      ? 'bg-red-100 text-rose-600 dark:text-rose-400'
+                      ? 'bg-rose-500/12 text-rose-600 dark:bg-rose-400/15 dark:text-rose-400'
                       : 'bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300'
                 }`}
               >
@@ -203,7 +203,7 @@ export const BackupSyncPage: React.FC = () => {
               <Download className="h-4 w-4" />
               Unduh Backup
             </Button>
-            <label className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#1C1C1E] px-4 text-sm font-semibold text-slate-900 dark:text-[#F5F5F7] hover:bg-[#F2F6F5]">
+            <label className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-black/[0.08] bg-white px-4 text-sm font-semibold text-slate-900 transition-colors hover:bg-black/[0.03] dark:border-white/[0.12] dark:bg-[#1C1C1E] dark:text-[#F5F5F7] dark:hover:bg-white/[0.06]">
               <Upload className="h-4 w-4" />
               Pulihkan File
               <input type="file" accept="application/json" onChange={handleRestoreFile} className="hidden" />

@@ -176,7 +176,7 @@ export const CustomerDetailPage: React.FC = () => {
                 <Link
                   key={r.id}
                   to={`/receivables/${r.id}`}
-                  className="flex items-center justify-between py-2.5 text-sm hover:bg-black/[0.03] dark:bg-white dark:bg-[#1C1C1E]/[0.04]"
+                  className="flex items-center justify-between rounded-xl px-1 py-2.5 text-sm transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.05]"
                 >
                   <div>
                     <p className="font-semibold text-slate-900 dark:text-[#F5F5F7]">

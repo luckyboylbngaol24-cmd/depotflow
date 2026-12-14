@@ -86,14 +86,14 @@ export const MorePage: React.FC = () => {
   return (
     <AppShell title="Menu Lainnya" subtitle={profile?.business_name || 'DepotFlow'}>
       <div className="space-y-4">
-        <Card className="divide-y divide-black/[0.06] dark:divide-white/[0.08] p-0">
+        <Card className="divide-y divide-black/[0.06] overflow-hidden p-0 dark:divide-white/[0.08]">
           {items.map((item) => {
             const Icon = item.icon;
             return (
               <Link
                 key={item.to}
                 to={item.to}
-                className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-black/[0.03] dark:bg-white dark:bg-[#1C1C1E]/[0.04]"
+                className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.05]"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">

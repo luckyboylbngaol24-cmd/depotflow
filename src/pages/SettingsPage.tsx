@@ -268,7 +268,7 @@ export const SettingsPage: React.FC = () => {
             </div>
 
             <div className="space-y-2.5 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
-              <label className="flex items-center gap-2.5 text-xs font-bold">
+              <label className="flex items-center gap-2.5 text-xs font-bold text-slate-900 dark:text-[#F5F5F7]">
                 <input
                   type="checkbox"
                   checked={reminderEnabled}
@@ -310,7 +310,7 @@ export const SettingsPage: React.FC = () => {
                   Biarkan nonaktif jika depot mengisi ulang langsung sesuai pesanan pelanggan (tanpa stok galon).
                 </p>
               </div>
-              <label className="flex items-center gap-2.5 text-xs font-medium">
+              <label className="flex items-center gap-2.5 text-xs font-medium text-slate-900 dark:text-[#F5F5F7]">
                 <input
                   type="checkbox"
                   checked={autoDeductFilled}
@@ -319,7 +319,7 @@ export const SettingsPage: React.FC = () => {
                 />
                 Otomatis kurangi stok galon isi saat penjualan
               </label>
-              <label className="flex items-center gap-2.5 text-xs font-medium">
+              <label className="flex items-center gap-2.5 text-xs font-medium text-slate-900 dark:text-[#F5F5F7]">
                 <input
                   type="checkbox"
                   checked={autoAddEmpty}
@@ -362,7 +362,7 @@ export const SettingsPage: React.FC = () => {
             {products.map((p) => (
               <div key={p.id} className="flex items-center justify-between py-2.5 text-xs">
                 <div>
-                  <p className="font-bold">{p.name}</p>
+                  <p className="font-bold text-slate-900 dark:text-[#F5F5F7]">{p.name}</p>
                   <p className="text-slate-500 dark:text-[#98989D]">
                     {formatIDR(p.price)} / {p.unit}
                   </p>
@@ -411,7 +411,7 @@ export const SettingsPage: React.FC = () => {
             {wallets.map((w) => (
               <div key={w.id} className="flex items-center justify-between py-2.5 text-xs">
                 <div>
-                  <p className="font-bold">{w.name}</p>
+                  <p className="font-bold text-slate-900 dark:text-[#F5F5F7]">{w.name}</p>
                   <p className="text-slate-500 dark:text-[#98989D]">
                     {w.type.toUpperCase()} · Saldo {formatIDR(w.current_balance)}
                   </p>
@@ -467,7 +467,7 @@ export const SettingsPage: React.FC = () => {
                   'rounded-full px-3 py-1 text-xs font-semibold transition-colors',
                   c.is_active
                     ? 'bg-indigo-500/12 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300'
-                    : 'bg-black/[0.05] text-slate-400 line-through dark:bg-white/[0.08] dark:text-[#636366]',
+                    : 'bg-black/[0.05] text-slate-400 line-through dark:bg-white/[0.08] dark:text-[#98989D]',
                 )}
               >
                 {c.name}
@@ -492,7 +492,7 @@ export const SettingsPage: React.FC = () => {
         {/* Backup Shortcut */}
         <Card className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-bold">Backup & Sinkronisasi</p>
+            <p className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">Backup & Sinkronisasi</p>
             <p className="text-xs text-slate-500 dark:text-[#98989D]">
               Backup terakhir: {settings?.last_backup_at ? formatDateTimeWIB(settings.last_backup_at) : 'Belum pernah'}
             </p>
@@ -507,7 +507,7 @@ export const SettingsPage: React.FC = () => {
         {/* Security / Change Password */}
         <Card className="space-y-3">
           <form onSubmit={handleChangePassword} className="space-y-3">
-            <h2 className="flex items-center gap-1.5 text-sm font-bold">
+            <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
               <KeyRound className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               Keamanan Akun Pemilik ({session?.email})
             </h2>

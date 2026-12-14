@@ -185,13 +185,13 @@ export const ExpensesPage: React.FC = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari bensin, filter, galon, wallet..."
-              className="min-h-[44px] w-full rounded-[14px] border border-black/[0.08] bg-white pl-9 pr-3 text-sm focus:border-indigo-500 focus:outline-none dark:border-white/[0.12] dark:bg-[#1C1C1E]"
+              className="min-h-[44px] w-full rounded-[14px] border border-black/[0.08] bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/[0.12] dark:bg-[#1C1C1E] dark:text-[#F5F5F7] dark:placeholder:text-[#8E8E93]"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'valid' | 'all' | 'void')}
-            className="min-h-[44px] rounded-[14px] border border-black/[0.08] bg-white px-3 text-xs font-semibold dark:border-white/[0.12] dark:bg-[#1C1C1E]"
+            className="min-h-[44px] rounded-[14px] border border-black/[0.08] bg-white px-3 text-xs font-semibold text-slate-900 dark:border-white/[0.12] dark:bg-[#1C1C1E] dark:text-[#F5F5F7]"
             aria-label="Filter status pengeluaran"
           >
             <option value="valid">Valid</option>
