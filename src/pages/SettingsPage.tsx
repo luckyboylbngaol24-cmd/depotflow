@@ -188,7 +188,7 @@ export const SettingsPage: React.FC = () => {
         <Card className="space-y-3">
           <h2 className="flex items-center gap-1.5 text-sm font-bold text-indigo-600 dark:text-indigo-400">
             <Palette className="h-4 w-4" />
-            Tampilan iPhone (Terang / Gelap)
+            Tema Tampilan (Terang / Gelap)
           </h2>
           <div className="grid grid-cols-3 rounded-[11px] bg-black/[0.06] p-[3px] dark:bg-white/[0.09]">
             {(
