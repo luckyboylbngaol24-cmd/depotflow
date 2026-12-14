@@ -68,7 +68,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 };
 
 const AppRoutes: React.FC = () => {
-  const { loading, session } = useAuth();
+  const { loading, hasAccount, session } = useAuth();
 
   if (loading) {
     return (
@@ -86,7 +86,15 @@ const AppRoutes: React.FC = () => {
       />
       <Route
         path="/setup"
-        element={session ? <Navigate to="/" replace /> : <InitialSetupPage />}
+        element={
+          session ? (
+            <Navigate to="/" replace />
+          ) : hasAccount ? (
+            <Navigate to="/login" replace />
+          ) : (
+            <InitialSetupPage />
+          )
+        }
       />
 
       <Route

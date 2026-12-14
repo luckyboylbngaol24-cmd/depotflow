@@ -1,10 +1,11 @@
-import { KeyRound, LogOut, Palette, Plus, Save, Wallet as WalletIcon } from 'lucide-react';
+import { KeyRound, Lock, LogOut, Palette, Plus, Save, ShieldCheck, Unlock, Wallet as WalletIcon } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { CurrencyInput, Input, Select } from '../components/ui/Input';
+import { isSupabaseConfigured } from '../data/supabaseClient';
 import type { WalletType } from '../domain/types';
 import { useAuth } from '../hooks/useAuth';
 import {
@@ -20,14 +21,18 @@ import { cn } from '../lib/cn';
 import { formatDateTimeWIB } from '../lib/date';
 import { formatIDR } from '../lib/format';
 import { AppShell } from '../layouts/AppShell';
-import { updateOwnerPassword } from '../services/authService';
+import {
+  disableLocalPasswordLock,
+  enableLocalPasswordLock,
+  updateOwnerPassword,
+} from '../services/authService';
 import { addExpenseCategory, toggleExpenseCategory } from '../services/expenseService';
 import { upsertProduct } from '../services/productService';
 import { updateAppSettings, updateBusinessProfile } from '../services/settingsService';
 import { createWallet, updateWallet } from '../services/walletService';
 
 export const SettingsPage: React.FC = () => {
-  const { session, signOut } = useAuth();
+  const { session, signOut, refreshAuth } = useAuth();
   const { mode, setMode } = useTheme();
   const { showToast } = useToast();
   const ownerId = session?.ownerId ?? '';
@@ -63,7 +68,12 @@ export const SettingsPage: React.FC = () => {
 
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
+  const [lockEmail, setLockEmail] = useState('pemilik@depotflow.id');
+  const [lockPassword, setLockPassword] = useState('');
+  const [disablePw, setDisablePw] = useState('');
   const [saving, setSaving] = useState(false);
+
+  const isPasswordlessLocal = !isSupabaseConfigured && session?.lockEnabled === false;
 
   useEffect(() => {
     if (profile) {
@@ -178,6 +188,30 @@ export const SettingsPage: React.FC = () => {
       showToast('Kata sandi pemilik berhasil diperbarui');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Gagal mengubah kata sandi.', 'error');
+    }
+  };
+
+  const handleEnableLock = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await enableLocalPasswordLock(lockEmail, lockPassword);
+      setLockPassword('');
+      await refreshAuth();
+      showToast('Kunci kata sandi lokal diaktifkan');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal mengaktifkan kunci kata sandi.', 'error');
+    }
+  };
+
+  const handleDisableLock = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await disableLocalPasswordLock(disablePw);
+      setDisablePw('');
+      await refreshAuth();
+      showToast('Kunci login dinonaktifkan. Mode lokal langsung aktif.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal menonaktifkan kunci kata sandi.', 'error');
     }
   };
 
@@ -504,38 +538,109 @@ export const SettingsPage: React.FC = () => {
           </Link>
         </Card>
 
-        {/* Security / Change Password */}
-        <Card className="space-y-3">
-          <form onSubmit={handleChangePassword} className="space-y-3">
-            <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
-              <KeyRound className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-              Keamanan Akun Pemilik ({session?.email})
-            </h2>
-            <Input
-              label="Kata Sandi Saat Ini"
-              type="password"
-              required
-              value={currentPw}
-              onChange={(e) => setCurrentPw(e.target.value)}
-            />
-            <Input
-              label="Kata Sandi Baru (Min. 8 karakter)"
-              type="password"
-              required
-              minLength={8}
-              value={newPw}
-              onChange={(e) => setNewPw(e.target.value)}
-            />
-            <Button type="submit" variant="outline" fullWidth>
-              Perbarui Kata Sandi
-            </Button>
-          </form>
-        </Card>
+        {/* Security / Local Lock */}
+        {isPasswordlessLocal ? (
+          <Card className="space-y-3">
+            <div className="flex items-start gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                <ShieldCheck className="h-4.5 w-4.5" />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
+                  Mode Lokal Langsung (Tanpa Kunci Login)
+                </h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-[#98989D]">
+                  Data 100% tersimpan lokal di perangkat ini tanpa perlu login ulang. Anda tetap bisa mengaktifkan kunci kata sandi opsional di bawah ini.
+                </p>
+              </div>
+            </div>
+            <form onSubmit={handleEnableLock} className="space-y-3 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+              <Input
+                label="Email Pemilik"
+                type="email"
+                required
+                value={lockEmail}
+                onChange={(e) => setLockEmail(e.target.value)}
+              />
+              <Input
+                label="Kata Sandi Baru (Min. 8 karakter)"
+                type="password"
+                required
+                minLength={8}
+                value={lockPassword}
+                onChange={(e) => setLockPassword(e.target.value)}
+                placeholder="Minimal 8 karakter"
+              />
+              <Button type="submit" variant="outline" fullWidth>
+                <Lock className="h-4 w-4" />
+                Aktifkan Kunci Kata Sandi
+              </Button>
+            </form>
+          </Card>
+        ) : (
+          <>
+            <Card className="space-y-3">
+              <form onSubmit={handleChangePassword} className="space-y-3">
+                <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
+                  <KeyRound className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                  Keamanan Akun Pemilik ({session?.email})
+                </h2>
+                <Input
+                  label="Kata Sandi Saat Ini"
+                  type="password"
+                  required
+                  value={currentPw}
+                  onChange={(e) => setCurrentPw(e.target.value)}
+                />
+                <Input
+                  label="Kata Sandi Baru (Min. 8 karakter)"
+                  type="password"
+                  required
+                  minLength={8}
+                  value={newPw}
+                  onChange={(e) => setNewPw(e.target.value)}
+                />
+                <Button type="submit" variant="outline" fullWidth>
+                  Perbarui Kata Sandi
+                </Button>
+              </form>
 
-        <Button variant="danger" fullWidth onClick={() => void signOut()}>
-          <LogOut className="h-4 w-4" />
-          Keluar dari DepotFlow
-        </Button>
+              {!isSupabaseConfigured && (
+                <form
+                  onSubmit={handleDisableLock}
+                  className="space-y-3 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]"
+                >
+                  <p className="text-xs font-semibold text-slate-700 dark:text-[#E5E5EA]">
+                    Ubah ke Mode Lokal Langsung (Tanpa Login)
+                  </p>
+                  <Input
+                    label="Konfirmasi Kata Sandi Saat Ini"
+                    type="password"
+                    required
+                    value={disablePw}
+                    onChange={(e) => setDisablePw(e.target.value)}
+                  />
+                  <Button type="submit" variant="secondary" fullWidth>
+                    <Unlock className="h-4 w-4" />
+                    Nonaktifkan Kunci Kata Sandi
+                  </Button>
+                </form>
+              )}
+            </Card>
+
+            <div className="space-y-1.5">
+              <Button variant="danger" fullWidth onClick={() => void signOut()}>
+                {isSupabaseConfigured ? <LogOut className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+                {isSupabaseConfigured ? 'Keluar dari DepotFlow' : 'Kunci Aplikasi'}
+              </Button>
+              {!isSupabaseConfigured && (
+                <p className="text-center text-[11px] text-slate-500 dark:text-[#98989D]">
+                  Mengunci layar saja — tidak menghapus data lokal Anda.
+                </p>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </AppShell>
   );

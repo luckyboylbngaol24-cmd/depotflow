@@ -370,6 +370,7 @@ export interface LocalAuthRecord {
   password_hash: string;
   password_salt: string;
   mode: 'local' | 'supabase';
+  lock_enabled?: boolean;
   updated_at: string;
 }
 

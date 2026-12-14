@@ -16,8 +16,8 @@ import {
 } from './seedDefaults';
 
 export interface InitialSetupInput {
-  email: string;
-  password: string;
+  email?: string;
+  password?: string;
   businessName: string;
   ownerName: string;
   phone: string;
@@ -29,18 +29,47 @@ export interface InitialSetupInput {
   initialFilled?: number;
   initialEmpty?: number;
   trackStock?: boolean;
+  enableLock?: boolean;
+  allowOverwriteExisting?: boolean;
 }
 
 export async function runInitialSetup(input: InitialSetupInput): Promise<AuthSessionState> {
-  const cleanEmail = input.email.trim().toLowerCase();
-  if (!cleanEmail || !cleanEmail.includes('@')) {
-    throw new Error('Masukkan alamat email pemilik yang valid.');
+  const shouldLock = isSupabaseConfigured
+    ? true
+    : (input.enableLock ?? Boolean(input.password && input.password.length > 0));
+
+  if (!input.allowOverwriteExisting) {
+    const [existingProfiles, existingSales, existingCustomers] = await Promise.all([
+      db.profiles.count(),
+      db.sales.count(),
+      db.customers.count(),
+    ]);
+    if (existingProfiles > 0 || existingSales > 0 || existingCustomers > 0) {
+      throw new Error(
+        'Data depot lokal sudah tersimpan di perangkat ini. Jangan jalankan setup ulang agar data tidak terhapus.',
+      );
+    }
   }
-  if (input.password.length < 8) {
-    throw new Error('Kata sandi minimal 8 karakter.');
-  }
+
   if (!input.businessName.trim() || !input.ownerName.trim()) {
     throw new Error('Nama depot dan nama pemilik wajib diisi.');
+  }
+
+  let cleanEmail = (input.email ?? '').trim().toLowerCase();
+  let secretForHash = input.password ?? '';
+
+  if (shouldLock) {
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      throw new Error('Masukkan alamat email pemilik yang valid.');
+    }
+    if (secretForHash.length < 8) {
+      throw new Error('Kata sandi minimal 8 karakter.');
+    }
+  } else {
+    if (!cleanEmail) {
+      cleanEmail = 'lokal@depotflow.app';
+    }
+    secretForHash = generateUUID();
   }
 
   let ownerId = generateUUID();
@@ -50,7 +79,7 @@ export async function runInitialSetup(input: InitialSetupInput): Promise<AuthSes
     const { data, error } = await supabase.functions.invoke('setup-owner', {
       body: {
         email: cleanEmail,
-        password: input.password,
+        password: secretForHash,
         businessName: input.businessName.trim(),
         ownerName: input.ownerName.trim(),
         phone: input.phone.trim(),
@@ -77,7 +106,7 @@ export async function runInitialSetup(input: InitialSetupInput): Promise<AuthSes
 
     const { data: loginData, error: loginErr } = await supabase.auth.signInWithPassword({
       email: cleanEmail,
-      password: input.password,
+      password: secretForHash,
     });
     if (loginErr || !loginData.user) {
       throw new Error(loginErr?.message || 'Setup berhasil tetapi gagal login otomatis.');
@@ -86,7 +115,7 @@ export async function runInitialSetup(input: InitialSetupInput): Promise<AuthSes
     mode = 'supabase';
   }
 
-  const { hash, salt } = await hashPasswordLocal(input.password);
+  const { hash, salt } = await hashPasswordLocal(secretForHash);
   const now = new Date().toISOString();
 
   await clearAllDepotTables();
@@ -100,6 +129,7 @@ export async function runInitialSetup(input: InitialSetupInput): Promise<AuthSes
       password_hash: hash,
       password_salt: salt,
       mode: 'supabase',
+      lock_enabled: true,
       updated_at: now,
     });
   } else {
@@ -156,13 +186,14 @@ export async function runInitialSetup(input: InitialSetupInput): Promise<AuthSes
           password_hash: hash,
           password_salt: salt,
           mode: 'local',
+          lock_enabled: shouldLock,
           updated_at: now,
         });
       },
     );
   }
 
-  const session: AuthSessionState = { ownerId, email: cleanEmail, mode };
+  const session: AuthSessionState = { ownerId, email: cleanEmail, mode, lockEnabled: shouldLock };
   saveLocalSessionCache(session);
   await syncEngine.notifyListeners();
   return session;

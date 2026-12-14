@@ -2,8 +2,11 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { db } from '../data/dexieDb';
+import { generateUUID, hashPasswordLocal } from '../lib/crypto';
 import { formatDateDDMMYYYY, toWibDateKey } from '../lib/date';
 import { formatIDR } from '../lib/format';
+import { syncEngine } from '../sync/syncEngine';
+import { saveLocalSessionCache, type AuthSessionState } from './authService';
 import type { FullReportData } from './reportService';
 
 function downloadBlob(blob: Blob, filename: string): void {
@@ -203,7 +206,32 @@ export function exportReportToCSV(report: FullReportData): void {
   );
 }
 
-export async function exportFullBackupJson(ownerId: string): Promise<string> {
+const RESTORABLE_TABLES = [
+  'profiles',
+  'app_settings',
+  'customers',
+  'products',
+  'wallets',
+  'sales',
+  'sale_items',
+  'payments',
+  'payment_allocations',
+  'receivables',
+  'expense_categories',
+  'expenses',
+  'wallet_transactions',
+  'wallet_transfers',
+  'cash_reconciliations',
+  'inventory',
+  'inventory_movements',
+  'delivery_orders',
+  'notifications',
+  'notification_preferences',
+] as const;
+
+export async function buildBackupJsonPayload(
+  ownerId: string,
+): Promise<{ json: string; filename: string; exportedAt: string }> {
   const payload = {
     version: 1,
     exportedAt: new Date().toISOString(),
@@ -238,34 +266,135 @@ export async function exportFullBackupJson(ownerId: string): Promise<string> {
     await db.app_settings.update(settings.id, { last_backup_at: now, updated_at: now });
   }
 
-  const json = JSON.stringify(payload, null, 2);
-  downloadBlob(
-    new Blob([json], { type: 'application/json' }),
-    `DepotFlow-Backup-${toWibDateKey()}.json`,
-  );
-  return now;
+  return {
+    json: JSON.stringify(payload, null, 2),
+    filename: `DepotFlow-Backup-${toWibDateKey()}.json`,
+    exportedAt: now,
+  };
 }
 
-export async function restoreFullBackupJson(jsonText: string): Promise<void> {
+export async function exportFullBackupJson(ownerId: string): Promise<string> {
+  const { json, filename, exportedAt } = await buildBackupJsonPayload(ownerId);
+  downloadBlob(new Blob([json], { type: 'application/json' }), filename);
+  return exportedAt;
+}
+
+export async function shareBackupJson(
+  ownerId: string,
+): Promise<{ method: 'share' | 'download' | 'cancelled'; exportedAt: string }> {
+  const { json, filename, exportedAt } = await buildBackupJsonPayload(ownerId);
+
+  if (
+    typeof navigator !== 'undefined' &&
+    typeof File !== 'undefined' &&
+    typeof navigator.share === 'function' &&
+    typeof navigator.canShare === 'function'
+  ) {
+    const file = new File([json], filename, { type: 'application/json' });
+    if (navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title: 'Backup DepotFlow',
+          text: 'Cadangan data lokal DepotFlow (simpan ke Files / iCloud Drive).',
+          files: [file],
+        });
+        return { method: 'share', exportedAt };
+      } catch (err) {
+        if ((err as { name?: string })?.name === 'AbortError') {
+          return { method: 'cancelled', exportedAt };
+        }
+        // Fallback ke unduhan file standar jika share sheet gagal
+      }
+    }
+  }
+
+  downloadBlob(new Blob([json], { type: 'application/json' }), filename);
+  return { method: 'download', exportedAt };
+}
+
+export async function restoreFullBackupJson(
+  jsonText: string,
+  currentSession?: AuthSessionState | null,
+): Promise<AuthSessionState> {
   const parsed = JSON.parse(jsonText) as {
     version?: number;
+    ownerId?: string;
     tables?: Record<string, unknown[]>;
   };
-  if (!parsed || parsed.version !== 1 || !parsed.tables) {
+  if (!parsed || parsed.version !== 1 || !parsed.tables || typeof parsed.tables !== 'object') {
     throw new Error('Format file backup DepotFlow tidak valid.');
   }
   const t = parsed.tables;
 
-  await db.transaction('rw', db.tables, async () => {
-    const tableNames = Object.keys(t);
-    for (const name of tableNames) {
-      const tbl = db.tables.find((x) => x.name === name);
-      if (tbl && Array.isArray(t[name])) {
-        await tbl.clear();
-        if (t[name].length > 0) {
-          await tbl.bulkPut(t[name]);
+  let backupOwnerId = typeof parsed.ownerId === 'string' && parsed.ownerId ? parsed.ownerId : '';
+  if (!backupOwnerId) {
+    for (const key of ['profiles', 'app_settings', 'wallets'] as const) {
+      const rows = t[key];
+      if (Array.isArray(rows)) {
+        const found = rows.find(
+          (r) => r && typeof r === 'object' && typeof (r as Record<string, unknown>).owner_id === 'string',
+        ) as Record<string, unknown> | undefined;
+        if (found && typeof found.owner_id === 'string' && found.owner_id) {
+          backupOwnerId = found.owner_id;
+          break;
         }
       }
     }
+  }
+
+  const targetOwnerId = currentSession?.ownerId || backupOwnerId || generateUUID();
+  const { hash: fallbackHash, salt: fallbackSalt } = await hashPasswordLocal(generateUUID());
+  const now = new Date().toISOString();
+
+  await db.transaction('rw', db.tables, async () => {
+    for (const name of RESTORABLE_TABLES) {
+      const tbl = db.tables.find((x) => x.name === name);
+      if (tbl) {
+        await tbl.clear();
+      }
+    }
+    await db.sync_queue.clear();
+    await db.idempotency_records.clear();
+
+    for (const name of RESTORABLE_TABLES) {
+      const tbl = db.tables.find((x) => x.name === name);
+      const rows = t[name];
+      if (tbl && Array.isArray(rows) && rows.length > 0) {
+        const remapped = rows.map((row) =>
+          row && typeof row === 'object' ? { ...(row as Record<string, unknown>), owner_id: targetOwnerId } : row,
+        );
+        await tbl.bulkPut(remapped);
+      }
+    }
+
+    const existingAuth = await db.local_auth.get('owner');
+    if (existingAuth) {
+      await db.local_auth.update('owner', {
+        owner_id: targetOwnerId,
+        updated_at: now,
+      });
+    } else {
+      await db.local_auth.put({
+        id: 'owner',
+        owner_id: targetOwnerId,
+        email: 'lokal@depotflow.app',
+        password_hash: fallbackHash,
+        password_salt: fallbackSalt,
+        mode: 'local',
+        lock_enabled: false,
+        updated_at: now,
+      });
+    }
   });
+
+  const authRec = await db.local_auth.get('owner');
+  const restoredSession: AuthSessionState = {
+    ownerId: targetOwnerId,
+    email: authRec?.email || currentSession?.email || 'lokal@depotflow.app',
+    mode: currentSession?.mode || 'local',
+    lockEnabled: authRec?.lock_enabled !== false,
+  };
+  saveLocalSessionCache(restoredSession);
+  await syncEngine.notifyListeners();
+  return restoredSession;
 }

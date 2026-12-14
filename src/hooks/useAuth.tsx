@@ -6,6 +6,7 @@ import {
   type AuthSessionState,
 } from '../services/authService';
 import { generateDailyReminders, refreshOverdueReceivables } from '../services/reminderService';
+import { requestPersistentStorage } from '../lib/storagePersistence';
 
 interface AuthContextValue {
   loading: boolean;
@@ -29,6 +30,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setHasAccount(accountExists);
       setSession(activeSess);
       if (activeSess) {
+        void requestPersistentStorage();
         await refreshOverdueReceivables(activeSess.ownerId);
         await generateDailyReminders(activeSess.ownerId);
       }

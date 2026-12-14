@@ -2,8 +2,10 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { clearAllDepotTables, db } from '../data/dexieDb';
 import { toWibDateKey, wibDateInputToIso } from '../lib/date';
+import { getActiveSession, hasOwnerAccount, logoutOwner } from '../services/authService';
 import { createCustomer } from '../services/customerService';
 import { recordExpense, voidExpense } from '../services/expenseService';
+import { buildBackupJsonPayload, restoreFullBackupJson } from '../services/exportService';
 import { adjustInventory } from '../services/inventoryService';
 import { allocateAmountFIFO, collectDebtPayment } from '../services/receivableService';
 import { generateFullReport } from '../services/reportService';
@@ -308,5 +310,222 @@ describe('DepotFlow — Data Integrity, Reversals & Validation Guards', () => {
     const reportAfterVoid = await generateFullReport(sess.ownerId, today, today);
     expect(reportAfterVoid.summary.pengeluaranOperasional).toBe(0);
     expect((await verifyWalletLedgerIntegrity(cashWallet.id)).matches).toBe(true);
+  });
+
+  it('Passwordless local setup enables anti-wipe guard, resumes session when localStorage is cleared, and respects manual lock', async () => {
+    const hadLocalStorage = 'localStorage' in globalThis;
+    const prevDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    const store = new Map<string, string>();
+    const memoryStorage: Storage = {
+      get length() {
+        return store.size;
+      },
+      clear() {
+        store.clear();
+      },
+      getItem(key: string) {
+        return store.has(key) ? store.get(key)! : null;
+      },
+      key(index: number) {
+        return Array.from(store.keys())[index] ?? null;
+      },
+      removeItem(key: string) {
+        store.delete(key);
+      },
+      setItem(key: string, value: string) {
+        store.set(key, String(value));
+      },
+    };
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: memoryStorage,
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      await clearAllDepotTables();
+      const sess = await runInitialSetup({
+        businessName: 'Depot Lokal',
+        ownerName: 'Pak Budi',
+        phone: '',
+        address: '',
+        defaultPrice: 5000,
+        initialCash: 50_000,
+        initialBank: 0,
+        initialEwallet: 0,
+        enableLock: false,
+      });
+
+      expect(sess.lockEnabled).toBe(false);
+
+      await expect(
+        runInitialSetup({
+          businessName: 'Depot Timpa',
+          ownerName: 'Lain',
+          phone: '',
+          address: '',
+          defaultPrice: 5000,
+          initialCash: 0,
+          initialBank: 0,
+          initialEwallet: 0,
+          enableLock: false,
+        }),
+      ).rejects.toThrow('Data depot lokal sudah tersimpan');
+
+      memoryStorage.clear();
+
+      const resumed = await getActiveSession();
+      expect(resumed?.ownerId).toBe(sess.ownerId);
+      expect(resumed?.lockEnabled).toBe(false);
+
+      await logoutOwner();
+      expect(await getActiveSession()).toBeNull();
+    } finally {
+      if (hadLocalStorage && prevDescriptor) {
+        Object.defineProperty(globalThis, 'localStorage', prevDescriptor);
+      } else {
+        delete (globalThis as Record<string, unknown>).localStorage;
+      }
+    }
+  });
+
+  it('Backup & Restore remaps owner_id cleanly across different installations while preserving ledger integrity', async () => {
+    const ownerA = await bootstrap();
+    const today = toWibDateKey();
+    const cust = await createCustomer(ownerA.ownerId, { name: 'Pelanggan Backup', phone: '0812111222' });
+    const categoriesA = await db.expense_categories.where('owner_id').equals(ownerA.ownerId).toArray();
+    const bensinCat = categoriesA.find((c) => c.name === 'Bensin') ?? categoriesA[0];
+
+    await createSale(ownerA.ownerId, {
+      customer_id: cust.id,
+      transaction_date: wibDateInputToIso(today, '09:00'),
+      items: [{ product_id: ownerA.product.id, product_name: ownerA.product.name, quantity: 6, unit_price: 5000 }],
+      discount: 0,
+      payment_method: 'cash',
+      paid_amount: 30_000,
+      wallet_id: ownerA.cashWallet.id,
+      due_date: null,
+    });
+
+    await createSale(ownerA.ownerId, {
+      customer_id: cust.id,
+      transaction_date: wibDateInputToIso(today, '10:00'),
+      items: [{ product_id: ownerA.product.id, product_name: ownerA.product.name, quantity: 10, unit_price: 5000 }],
+      discount: 0,
+      payment_method: 'partial',
+      paid_amount: 20_000,
+      wallet_id: ownerA.cashWallet.id,
+      due_date: today,
+    });
+
+    await recordExpense(ownerA.ownerId, {
+      category_id: bensinCat.id,
+      wallet_id: ownerA.cashWallet.id,
+      amount: 15_000,
+      expense_date: wibDateInputToIso(today, '12:00'),
+      description: 'Bensin pengantaran',
+    });
+
+    const { json } = await buildBackupJsonPayload(ownerA.ownerId);
+
+    // Bootstrap fresh device with a different ownerId
+    const ownerB = await bootstrap();
+    expect(ownerB.ownerId).not.toBe(ownerA.ownerId);
+
+    const restoredSess = await restoreFullBackupJson(json, {
+      ownerId: ownerB.ownerId,
+      email: 'b@depot.id',
+      mode: 'local',
+    });
+
+    expect(restoredSess.ownerId).toBe(ownerB.ownerId);
+
+    const salesB = await db.sales.where('owner_id').equals(ownerB.ownerId).toArray();
+    const customersB = await db.customers.where('owner_id').equals(ownerB.ownerId).toArray();
+    const receivablesB = await db.receivables.where('owner_id').equals(ownerB.ownerId).toArray();
+    const expensesB = await db.expenses.where('owner_id').equals(ownerB.ownerId).toArray();
+    const walletsB = await db.wallets.where('owner_id').equals(ownerB.ownerId).toArray();
+
+    expect(salesB).toHaveLength(2);
+    expect(customersB).toHaveLength(1);
+    expect(customersB[0].name).toBe('Pelanggan Backup');
+    expect(receivablesB).toHaveLength(1);
+    expect(receivablesB[0].outstanding_amount).toBe(30_000);
+    expect(expensesB).toHaveLength(1);
+    expect(walletsB).toHaveLength(3);
+
+    const cashWalletB = walletsB.find((w) => w.type === 'cash')!;
+    expect(cashWalletB.current_balance).toBe(100_000 + 30_000 + 20_000 - 15_000);
+    expect((await verifyWalletLedgerIntegrity(cashWalletB.id)).matches).toBe(true);
+  });
+
+  it('Backup Restore works onto a completely empty device before any setup', async () => {
+    const ownerA = await bootstrap();
+    const today = toWibDateKey();
+    const cust = await createCustomer(ownerA.ownerId, { name: 'Pelanggan Kosong' });
+    await createSale(ownerA.ownerId, {
+      customer_id: cust.id,
+      transaction_date: wibDateInputToIso(today, '08:00'),
+      items: [{ product_id: ownerA.product.id, product_name: ownerA.product.name, quantity: 4, unit_price: 5000 }],
+      discount: 0,
+      payment_method: 'cash',
+      paid_amount: 20_000,
+      wallet_id: ownerA.cashWallet.id,
+      due_date: null,
+    });
+    const { json } = await buildBackupJsonPayload(ownerA.ownerId);
+
+    const hadLocalStorage = 'localStorage' in globalThis;
+    const prevDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    const store = new Map<string, string>();
+    const memoryStorage: Storage = {
+      get length() {
+        return store.size;
+      },
+      clear() {
+        store.clear();
+      },
+      getItem(key: string) {
+        return store.has(key) ? store.get(key)! : null;
+      },
+      key(index: number) {
+        return Array.from(store.keys())[index] ?? null;
+      },
+      removeItem(key: string) {
+        store.delete(key);
+      },
+      setItem(key: string, value: string) {
+        store.set(key, String(value));
+      },
+    };
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: memoryStorage,
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      await clearAllDepotTables();
+      memoryStorage.clear();
+
+      const restoredSess = await restoreFullBackupJson(json, null);
+      expect(await hasOwnerAccount()).toBe(true);
+
+      const active = await getActiveSession();
+      expect(active?.ownerId).toBe(restoredSess.ownerId);
+
+      const sales = await db.sales.where('owner_id').equals(restoredSess.ownerId).toArray();
+      const customers = await db.customers.where('owner_id').equals(restoredSess.ownerId).toArray();
+      const wallets = await db.wallets.where('owner_id').equals(restoredSess.ownerId).toArray();
+      expect(sales).toHaveLength(1);
+      expect(customers).toHaveLength(1);
+      expect(wallets).toHaveLength(3);
+    } finally {
+      if (hadLocalStorage && prevDescriptor) {
+        Object.defineProperty(globalThis, 'localStorage', prevDescriptor);
+      } else {
+        delete (globalThis as Record<string, unknown>).localStorage;
+      }
+    }
   });
 });

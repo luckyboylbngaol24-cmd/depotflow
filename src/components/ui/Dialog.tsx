@@ -61,6 +61,7 @@ export const ConfirmDialog: React.FC<{
   requireReason?: boolean;
   reasonLabel?: string;
   reasonPlaceholder?: string;
+  requireConfirmWord?: string;
   loading?: boolean;
 }> = ({
   open,
@@ -73,21 +74,32 @@ export const ConfirmDialog: React.FC<{
   requireReason = false,
   reasonLabel = 'Alasan / Catatan',
   reasonPlaceholder = 'Tulis alasan...',
+  requireConfirmWord,
   loading = false,
 }) => {
   const [reason, setReason] = React.useState('');
+  const [confirmWordInput, setConfirmWordInput] = React.useState('');
   const [err, setErr] = React.useState('');
 
   useEffect(() => {
     if (open) {
       setReason('');
+      setConfirmWordInput('');
       setErr('');
     }
   }, [open]);
 
+  const wordMatches =
+    !requireConfirmWord ||
+    confirmWordInput.trim().toUpperCase() === requireConfirmWord.toUpperCase();
+
   const handleConfirm = async () => {
     if (requireReason && reason.trim().length < 3) {
       setErr('Alasan wajib diisi (minimal 3 karakter).');
+      return;
+    }
+    if (requireConfirmWord && !wordMatches) {
+      setErr(`Ketik "${requireConfirmWord}" untuk melanjutkan.`);
       return;
     }
     await onConfirm(reason.trim() || undefined);
@@ -111,14 +123,38 @@ export const ConfirmDialog: React.FC<{
             placeholder={reasonPlaceholder}
             className="w-full rounded-[14px] border border-black/[0.08] bg-[#F2F2F7]/75 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-white"
           />
-          {err && <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{err}</p>}
         </div>
       )}
+      {requireConfirmWord && (
+        <div className="mt-4 space-y-1.5">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5EA]">
+            Ketik <span className="font-bold text-rose-600 dark:text-rose-400">{requireConfirmWord}</span> untuk konfirmasi
+          </label>
+          <input
+            type="text"
+            value={confirmWordInput}
+            onChange={(e) => {
+              setConfirmWordInput(e.target.value);
+              setErr('');
+            }}
+            placeholder={requireConfirmWord}
+            autoCapitalize="characters"
+            className="min-h-[44px] w-full rounded-[14px] border border-black/[0.08] bg-[#F2F2F7]/75 px-3.5 py-2 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20 dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-white dark:placeholder:text-[#8E8E93]"
+          />
+        </div>
+      )}
+      {err && <p className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">{err}</p>}
       <div className="mt-5 flex gap-2.5">
         <Button variant="outline" fullWidth onClick={onClose} disabled={loading}>
           Batal
         </Button>
-        <Button variant={variant} fullWidth onClick={handleConfirm} loading={loading}>
+        <Button
+          variant={variant}
+          fullWidth
+          onClick={handleConfirm}
+          loading={loading}
+          disabled={!wordMatches}
+        >
           {confirmLabel}
         </Button>
       </div>

@@ -1,14 +1,22 @@
 import { db } from '../data/dexieDb';
 import { isSupabaseConfigured, supabase } from '../data/supabaseClient';
-import { hashPasswordLocal, verifyPasswordLocal } from '../lib/crypto';
+import { generateUUID, hashPasswordLocal, verifyPasswordLocal } from '../lib/crypto';
 import { syncEngine } from '../sync/syncEngine';
 
 const SESSION_KEY = 'depotflow_session_owner';
+export const MANUAL_LOCK_KEY = 'depotflow_manual_lock';
 
 export interface AuthSessionState {
   ownerId: string;
   email: string;
   mode: 'supabase' | 'local';
+  lockEnabled?: boolean;
+}
+
+export function clearLocalAuthFlags(): void {
+  if (typeof localStorage === 'undefined') return;
+  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(MANUAL_LOCK_KEY);
 }
 
 export async function hasOwnerAccount(): Promise<boolean> {
@@ -26,6 +34,7 @@ export async function getActiveSession(): Promise<AuthSessionState | null> {
           ownerId: data.session.user.id,
           email: data.session.user.email || '',
           mode: 'supabase',
+          lockEnabled: true,
         };
       }
     } catch {
@@ -33,23 +42,70 @@ export async function getActiveSession(): Promise<AuthSessionState | null> {
     }
   }
 
-  if (typeof localStorage === 'undefined') return null;
-  const raw = localStorage.getItem(SESSION_KEY);
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as AuthSessionState;
-    const authRec = await db.local_auth.get('owner');
-    if (authRec && authRec.owner_id === parsed.ownerId) {
-      return parsed;
+  const isManuallyLocked = typeof localStorage !== 'undefined' && localStorage.getItem(MANUAL_LOCK_KEY) === '1';
+
+  if (typeof localStorage !== 'undefined' && !isManuallyLocked) {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw) as AuthSessionState;
+        const authRec = await db.local_auth.get('owner');
+        if (authRec && authRec.owner_id === parsed.ownerId) {
+          return {
+            ...parsed,
+            lockEnabled: authRec.lock_enabled !== false,
+          };
+        }
+      } catch {
+        // Ignore malformed cache and attempt IndexedDB auto-resume in local mode
+      }
     }
-    return null;
-  } catch {
-    return null;
   }
+
+  // Anti-reset auto-resume for pure local mode whenever IndexedDB already holds depot data
+  if (!isSupabaseConfigured && !isManuallyLocked) {
+    const authRec = await db.local_auth.get('owner');
+    if (authRec) {
+      const resumed: AuthSessionState = {
+        ownerId: authRec.owner_id,
+        email: authRec.email,
+        mode: 'local',
+        lockEnabled: authRec.lock_enabled !== false,
+      };
+      saveLocalSessionCache(resumed);
+      return resumed;
+    }
+
+    const existingProfile = await db.profiles.toCollection().first();
+    if (existingProfile) {
+      const { hash, salt } = await hashPasswordLocal(generateUUID());
+      await db.local_auth.put({
+        id: 'owner',
+        owner_id: existingProfile.owner_id,
+        email: 'lokal@depotflow.app',
+        password_hash: hash,
+        password_salt: salt,
+        mode: 'local',
+        lock_enabled: false,
+        updated_at: new Date().toISOString(),
+      });
+      const resumed: AuthSessionState = {
+        ownerId: existingProfile.owner_id,
+        email: 'lokal@depotflow.app',
+        mode: 'local',
+        lockEnabled: false,
+      };
+      saveLocalSessionCache(resumed);
+      return resumed;
+    }
+  }
+
+  return null;
 }
 
 export function saveLocalSessionCache(session: AuthSessionState): void {
   if (typeof localStorage !== 'undefined') {
+    localStorage.removeItem(MANUAL_LOCK_KEY);
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   }
 }
@@ -77,6 +133,7 @@ export async function loginOwner(email: string, password: string): Promise<AuthS
       password_hash: hash,
       password_salt: salt,
       mode: 'supabase',
+      lock_enabled: true,
       updated_at: new Date().toISOString(),
     });
 
@@ -84,6 +141,7 @@ export async function loginOwner(email: string, password: string): Promise<AuthS
       ownerId: data.user.id,
       email: cleanEmail,
       mode: 'supabase',
+      lockEnabled: true,
     };
     saveLocalSessionCache(session);
     await syncEngine.pullFromServer(data.user.id);
@@ -108,6 +166,7 @@ export async function loginOwner(email: string, password: string): Promise<AuthS
     ownerId: localAuth.owner_id,
     email: localAuth.email,
     mode: isSupabaseConfigured ? 'supabase' : 'local',
+    lockEnabled: localAuth.lock_enabled !== false,
   };
   saveLocalSessionCache(session);
   return session;
@@ -123,6 +182,7 @@ export async function logoutOwner(): Promise<void> {
   }
   if (typeof localStorage !== 'undefined') {
     localStorage.removeItem(SESSION_KEY);
+    localStorage.setItem(MANUAL_LOCK_KEY, '1');
   }
 }
 
@@ -162,6 +222,72 @@ export async function updateOwnerPassword(currentPassword: string, newPassword: 
   await db.local_auth.update('owner', {
     password_hash: hash,
     password_salt: salt,
+    lock_enabled: true,
     updated_at: new Date().toISOString(),
   });
+}
+
+export async function enableLocalPasswordLock(email: string, newPassword: string): Promise<AuthSessionState> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    throw new Error('Masukkan alamat email yang valid untuk kunci aplikasi.');
+  }
+  if (newPassword.length < 8) {
+    throw new Error('Kata sandi minimal 8 karakter.');
+  }
+  const localAuth = await db.local_auth.get('owner');
+  if (!localAuth) {
+    throw new Error('Data autentikasi lokal tidak ditemukan.');
+  }
+
+  const { hash, salt } = await hashPasswordLocal(newPassword);
+  await db.local_auth.update('owner', {
+    email: cleanEmail,
+    password_hash: hash,
+    password_salt: salt,
+    lock_enabled: true,
+    updated_at: new Date().toISOString(),
+  });
+
+  const session: AuthSessionState = {
+    ownerId: localAuth.owner_id,
+    email: cleanEmail,
+    mode: 'local',
+    lockEnabled: true,
+  };
+  saveLocalSessionCache(session);
+  return session;
+}
+
+export async function disableLocalPasswordLock(currentPassword?: string): Promise<AuthSessionState> {
+  if (isSupabaseConfigured) {
+    throw new Error('Mode cloud Supabase mewajibkan autentikasi akun.');
+  }
+  const localAuth = await db.local_auth.get('owner');
+  if (!localAuth) {
+    throw new Error('Data autentikasi lokal tidak ditemukan.');
+  }
+  if (localAuth.lock_enabled !== false) {
+    if (!currentPassword) {
+      throw new Error('Masukkan kata sandi saat ini untuk menonaktifkan kunci.');
+    }
+    const valid = await verifyPasswordLocal(currentPassword, localAuth.password_hash, localAuth.password_salt);
+    if (!valid) {
+      throw new Error('Kata sandi saat ini salah.');
+    }
+  }
+
+  await db.local_auth.update('owner', {
+    lock_enabled: false,
+    updated_at: new Date().toISOString(),
+  });
+
+  const session: AuthSessionState = {
+    ownerId: localAuth.owner_id,
+    email: localAuth.email,
+    mode: 'local',
+    lockEnabled: false,
+  };
+  saveLocalSessionCache(session);
+  return session;
 }

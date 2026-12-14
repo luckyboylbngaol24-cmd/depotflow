@@ -4,11 +4,14 @@ import {
   Bell,
   ChevronRight,
   Droplets,
+  HardDrive,
   Plus,
   ReceiptText,
+  ShieldAlert,
   Truck,
   Users,
   Wallet,
+  X,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -23,6 +26,7 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card, SectionHeader } from '../components/ui/Card';
 import { DateRangeFilter } from '../components/ui/DateRangeFilter';
+import { isSupabaseConfigured } from '../data/supabaseClient';
 import { buildDailyChartSeries, calculateFinancialSummary } from '../domain/finance';
 import { categorizeReceivableForReminder } from '../domain/reminders';
 import type { DateRangeFilterState } from '../domain/types';
@@ -45,6 +49,7 @@ import {
 import { AppShell } from '../layouts/AppShell';
 import { formatDateDDMMYYYY, getPresetDateRange, toWibDateKey, toWibTimeString } from '../lib/date';
 import { formatIDR, formatNumber } from '../lib/format';
+import { isIosDevice, isStandalonePwa } from '../lib/pushNotifications';
 
 const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
@@ -77,6 +82,12 @@ export const DashboardPage: React.FC = () => {
   const [range, setRange] = useState<DateRangeFilterState>({
     preset: 'today',
     ...getPresetDateRange('today'),
+  });
+  const [dismissedSafariBanner, setDismissedSafariBanner] = useState(false);
+  const [dismissedBackupReminder, setDismissedBackupReminder] = useState<boolean>(() => {
+    if (typeof localStorage === 'undefined') return false;
+    const raw = localStorage.getItem('depotflow_backup_snooze_until');
+    return raw ? Number(raw) > Date.now() : false;
   });
 
   const today = toWibDateKey();
@@ -197,6 +208,59 @@ export const DashboardPage: React.FC = () => {
           </div>
           <SyncStatusPill />
         </section>
+
+        {!isSupabaseConfigured && isIosDevice() && !isStandalonePwa() && !dismissedSafariBanner && (
+          <section className="flex items-start justify-between gap-3 rounded-[18px] border border-amber-500/25 bg-amber-500/10 px-3.5 py-2.5 text-xs dark:bg-amber-400/10">
+            <div className="flex items-start gap-2.5">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+              <div className="leading-relaxed text-amber-900 dark:text-amber-200">
+                Buka dari ikon <strong>Home Screen</strong> (Share → Add to Home Screen) agar data lokal tidak terhapus otomatis oleh Safari setelah 7 hari.{' '}
+                <Link to="/backup-sync" className="font-bold underline">
+                  Cek Status
+                </Link>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDismissedSafariBanner(true)}
+              className="rounded-full p-1 text-amber-700 hover:bg-amber-500/15 dark:text-amber-300"
+              aria-label="Tutup pemberitahuan"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </section>
+        )}
+
+        {!isSupabaseConfigured &&
+          !(isIosDevice() && !isStandalonePwa() && !dismissedSafariBanner) &&
+          sales.length >= 5 &&
+          (!settings?.last_backup_at || Date.now() - Date.parse(settings.last_backup_at) > 7 * 86400_000) &&
+          !dismissedBackupReminder && (
+            <section className="flex items-start justify-between gap-3 rounded-[18px] border border-indigo-500/20 bg-indigo-500/10 px-3.5 py-2.5 text-xs dark:bg-indigo-400/12">
+              <div className="flex items-start gap-2.5">
+                <HardDrive className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                <div className="leading-relaxed text-indigo-900 dark:text-indigo-200">
+                  Sudah ada <strong>{sales.length} transaksi lokal</strong>. Simpan salinan Backup JSON ke Files / iCloud supaya ekstra aman.{' '}
+                  <Link to="/backup-sync" className="font-bold underline">
+                    Backup Sekarang
+                  </Link>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setDismissedBackupReminder(true);
+                  if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('depotflow_backup_snooze_until', String(Date.now() + 7 * 86400_000));
+                  }
+                }}
+                className="rounded-full p-1 text-indigo-700 hover:bg-indigo-500/15 dark:text-indigo-300"
+                aria-label="Ingatkan nanti"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </section>
+          )}
 
         {/* Hero Omzet Card (Komisiku iOS Signature Elevated Card) */}
         <section className="ios-card rounded-[24px] p-5">

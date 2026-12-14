@@ -1,4 +1,4 @@
-import { Droplets, ShieldCheck, Sparkles } from 'lucide-react';
+import { Droplets, ShieldAlert, ShieldCheck, Sparkles, Upload } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
@@ -7,6 +7,8 @@ import { CurrencyInput, Input } from '../components/ui/Input';
 import { isSupabaseConfigured } from '../data/supabaseClient';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
+import { isIosDevice, isStandalonePwa } from '../lib/pushNotifications';
+import { restoreFullBackupJson } from '../services/exportService';
 import { runInitialSetup, seedExplicitDemoData } from '../services/setupService';
 
 export const InitialSetupPage: React.FC = () => {
@@ -14,6 +16,7 @@ export const InitialSetupPage: React.FC = () => {
   const { showToast } = useToast();
   const navigate = useNavigate();
 
+  const [enableLock, setEnableLock] = useState(false);
   const [email, setEmail] = useState('pemilik@depotflow.id');
   const [password, setPassword] = useState('');
   const [businessName, setBusinessName] = useState('Depot Air Tirta Sehat');
@@ -29,7 +32,41 @@ export const InitialSetupPage: React.FC = () => {
   const [initialEmpty, setInitialEmpty] = useState(0);
   const [loadDemo, setLoadDemo] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [error, setError] = useState('');
+
+  const showIosSafariTip = !isSupabaseConfigured && isIosDevice() && !isStandalonePwa();
+  const showPasswordFields = isSupabaseConfigured || enableLock;
+
+  const handleRestoreBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    setRestoring(true);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        if (typeof reader.result === 'string') {
+          await restoreFullBackupJson(reader.result, null);
+          await refreshAuth();
+          showToast('Data backup berhasil dipulihkan!');
+          navigate('/', { replace: true });
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Gagal memulihkan file backup.';
+        setError(msg);
+        showToast(msg, 'error');
+      } finally {
+        setRestoring(false);
+      }
+    };
+    reader.onerror = () => {
+      setRestoring(false);
+      setError('Gagal membaca file backup.');
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,8 +74,9 @@ export const InitialSetupPage: React.FC = () => {
     setLoading(true);
     try {
       const session = await runInitialSetup({
-        email,
-        password,
+        email: showPasswordFields ? email : undefined,
+        password: showPasswordFields ? password : undefined,
+        enableLock: isSupabaseConfigured ? true : enableLock,
         businessName,
         ownerName,
         phone,
@@ -79,19 +117,52 @@ export const InitialSetupPage: React.FC = () => {
                 Setup Awal DepotFlow
               </h1>
               <p className="text-xs text-slate-500 dark:text-[#98989D]">
-                Buat akun pemilik tunggal & konfigurasi awal usaha
+                Konfigurasi awal depot air isi ulang Anda
               </p>
             </div>
           </div>
-          <Link to="/login" className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
-            Sudah punya akun? Masuk
-          </Link>
+          {isSupabaseConfigured && (
+            <Link to="/login" className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              Sudah punya akun? Masuk
+            </Link>
+          )}
         </div>
+
+        {showIosSafariTip && (
+          <Card className="flex items-start gap-3 border border-amber-500/25 bg-amber-500/10 p-4 dark:bg-amber-400/10">
+            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" />
+            <p className="text-xs leading-relaxed text-amber-900 dark:text-amber-200">
+              <strong>Tips iPhone:</strong> Pasang dulu ke <strong>Home Screen</strong> (ikon Share → Add to Home Screen) lalu buka dari ikon Home Screen agar data lokal tidak terhapus otomatis oleh Safari setelah 7 hari.
+            </p>
+          </Card>
+        )}
+
+        <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-bold text-slate-900 dark:text-[#F5F5F7]">
+              Sudah punya file Backup (.json)?
+            </p>
+            <p className="text-xs text-slate-500 dark:text-[#98989D]">
+              Pulihkan seluruh transaksi, pelanggan, piutang & wallet tanpa setup ulang.
+            </p>
+          </div>
+          <label className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-indigo-500/25 bg-indigo-500/10 px-4 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-500/15 dark:border-indigo-400/25 dark:bg-indigo-400/15 dark:text-indigo-300 dark:hover:bg-indigo-400/20">
+            <Upload className="h-4 w-4" />
+            {restoring ? 'Memulihkan...' : 'Pulihkan Sekarang'}
+            <input
+              type="file"
+              accept="application/json"
+              onChange={handleRestoreBackup}
+              disabled={restoring}
+              className="hidden"
+            />
+          </label>
+        </Card>
 
         <Card className="p-5">
           {!isSupabaseConfigured && (
             <div className="mb-4 rounded-2xl bg-indigo-500/10 p-3 text-xs leading-relaxed text-indigo-800 dark:bg-indigo-400/12 dark:text-indigo-300">
-              Mode Lokal aktif (Supabase belum dihubungkan di <code>.env</code>). Anda tetap dapat menggunakan seluruh fitur sekarang secara offline-first.
+              <strong>100% Penyimpanan Lokal:</strong> Seluruh data usaha tersimpan di perangkat ini (IndexedDB) sehingga tetap bekerja tanpa koneksi internet dan dapat dicadangkan ke file JSON kapan saja.
             </div>
           )}
 
@@ -105,26 +176,43 @@ export const InitialSetupPage: React.FC = () => {
             <div className="space-y-3">
               <h2 className="flex items-center gap-1.5 text-sm font-bold text-indigo-600 dark:text-indigo-400">
                 <ShieldCheck className="h-4 w-4" />
-                1. Akun Pemilik (Single User)
+                {isSupabaseConfigured ? '1. Akun Pemilik (Single User)' : '1. Akses & Keamanan Lokal'}
               </h2>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Input
-                  label="Email Pemilik"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-                <Input
-                  label="Kata Sandi"
-                  type="password"
-                  required
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimal 8 karakter"
-                />
-              </div>
+
+              {!isSupabaseConfigured && (
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl bg-black/[0.03] p-3 text-xs font-medium text-slate-900 dark:bg-white/[0.05] dark:text-[#F5F5F7]">
+                  <input
+                    type="checkbox"
+                    checked={enableLock}
+                    onChange={(e) => setEnableLock(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-indigo-600"
+                  />
+                  <span>
+                    Aktifkan kunci kata sandi (opsional — biarkan nonaktif agar langsung masuk tanpa login)
+                  </span>
+                </label>
+              )}
+
+              {showPasswordFields && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Input
+                    label="Email Pemilik"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                  <Input
+                    label="Kata Sandi"
+                    type="password"
+                    required
+                    minLength={8}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Minimal 8 karakter"
+                  />
+                </div>
+              )}
             </div>
 
             <div className="space-y-3 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
